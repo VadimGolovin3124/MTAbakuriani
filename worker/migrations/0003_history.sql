@@ -1,0 +1,2 @@
+ALTER TABLE bookings ADD COLUMN history_hidden INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE notifications ADD COLUMN history_hidden INTEGER NOT NULL DEFAULT 0;

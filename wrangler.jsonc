@@ -1,0 +1,12 @@
+{
+  "name": "mta-two-homes-local-beta",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-05-22",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "d1_databases": [
+    { "binding": "DB_EL", "database_name": "mta-beta-el", "database_id": "d98d3128-77c8-476b-8f44-2a41261e8c60", "migrations_dir": "worker/migrations" },
+    { "binding": "DB_LES", "database_name": "mta-beta-les", "database_id": "172d4695-ec32-4d70-ad89-9c7a14e691c5", "migrations_dir": "worker/migrations" }
+  ]
+}

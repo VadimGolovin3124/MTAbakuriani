@@ -1,0 +1,87 @@
+
+.beta-loading { min-height:100svh; background:#1c2b26; }
+.house-header-start { display:flex; align-items:center; flex:none; gap:clamp(9px,1.45vw,24px); }
+main .house-site-header.site-header { gap:clamp(10px,1.7vw,24px); }
+main:not(.winter-theme) .house-site-header.site-header { position:relative; }
+.house-site-header.site-header .header-actions { flex:none; gap:clamp(6px,1vw,15px); }
+.house-site-header.site-header nav { white-space:nowrap; }
+.house-site-header .house-brand-name { display:block; margin-top:4px; color:#345347; font:600 13px/1.08 Arial,'Segoe UI',sans-serif; letter-spacing:normal; text-transform:none; }
+.house-site-header .house-switch-link { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:38px; padding:0 12px; border:1px solid #cbd2c7; border-radius:999px; background:#faf8f1; color:#28463a; font:600 13px/1.05 Arial,'Segoe UI',sans-serif; white-space:nowrap; }
+.winter-theme .house-site-header .house-brand-name { color:#714f3f; }
+.winter-theme .house-site-header .house-switch-link { color:#71332a; background:#fcf8ef; border-color:#e4d4be; }
+.house-site-header .house-switch-link:hover { background:#e9ece2; }
+.winter-theme .house-site-header .house-switch-link:hover { background:#f0e3d1; }
+.house-site-header .house-switch-link:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+@media (max-width:1220px) {
+  main .house-site-header.site-header nav { display:none; }
+  main .house-site-header.site-header .winter-mobile-menu { display:block; }
+}
+@media (max-width:1400px) {
+  main.lang-ka .house-site-header.site-header nav { display:none; }
+  main.lang-ka .house-site-header.site-header .winter-mobile-menu { display:block; }
+  main.lang-ka .house-site-header.site-header .profile-nav > span { display:none; }
+}
+@media (max-width:760px) {
+  main .house-site-header.site-header { padding-inline:clamp(12px,3.4vw,22px); gap:8px; }
+  .house-site-header .house-switch-link { min-height:38px; padding-inline:8px; gap:4px; font-size:12px; }
+  .house-site-header .house-brand-name { font-size:11px; }
+  .house-site-header.site-header .profile-nav,
+  .house-site-header.site-header .winter-mobile-menu summary { min-width:44px; min-height:44px; }
+  .house-site-header.site-header .language { min-width:49px !important; min-height:44px; padding-inline:6px !important; }
+  .house-site-header.site-header .winter-mobile-menu > div { max-width:calc(100vw - 24px); max-height:calc(100dvh - 9rem); overflow:auto; }
+}
+@media (max-width:430px) {
+  .house-site-header.site-header .brand > svg { display:none; }
+  .house-site-header.site-header .header-book { display:none; }
+  .house-site-header .house-switch-link { min-height:44px; }
+}
+@media (max-width:420px) {
+  main.lang-ka .house-site-header.site-header { display:grid; grid-template-columns:minmax(0,1fr) max-content; gap:2px 8px; height:auto; min-height:100px; padding-block:8px; }
+  .lang-ka .house-site-header .house-header-start { display:contents; }
+  .lang-ka .house-site-header .brand { grid-area:1 / 1; }
+  .lang-ka .house-site-header .header-actions { grid-area:1 / 2; }
+  .lang-ka .house-site-header .house-switch-link { grid-area:2 / 1 / 3 / -1; justify-self:start; }
+  .lang-ka .house-site-header .winter-mobile-menu { position:static; }
+  .lang-ka .house-site-header .winter-mobile-menu > div { top:calc(100% + 6px); right:12px; }
+}
+@media (max-width:360px) {
+  main .house-site-header.site-header { display:grid; grid-template-columns:minmax(0,1fr) max-content; gap:2px 8px; height:auto; min-height:100px; padding-block:8px; }
+  .house-site-header .house-header-start { display:contents; }
+  .house-site-header .brand { grid-area:1 / 1; }
+  .house-site-header .header-actions { grid-area:1 / 2; }
+  .house-site-header .house-switch-link { grid-area:2 / 1 / 3 / -1; justify-self:start; }
+  .house-site-header .winter-mobile-menu { position:static; }
+  .house-site-header .winter-mobile-menu > div { top:calc(100% + 6px); right:12px; }
+}
+.lang-ka .intro-title { min-width:0; }
+.lang-ka :is(.hero-content h1,.intro-title h2) { overflow-wrap:anywhere; }
+@media (max-width:430px) {
+  main.lang-ka:not(.winter-theme) .hero-content h1 { font-size:clamp(1.8rem,7.1vw,2.5rem); }
+}
+@media (max-width:360px) {
+  main.lang-ka .hero .hero-content h1 { font-size:clamp(1.5rem,7vw,1.75rem); }
+}
+@media (max-width:600px) {
+  .host-header,.host-header > div,.host-toolbar,.reservation-actions { flex-wrap:wrap; gap:12px; }
+  .host-page .host-tabs { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
+  .host-page .host-tabs [data-slot='tabs-trigger'] { padding:6px !important; min-width:0; white-space:normal; overflow-wrap:anywhere; line-height:1.3; text-align:center; }
+  .host-page .host-title h1 { font-size:clamp(1.75rem,7vw,2.5rem); overflow-wrap:anywhere; }
+  .host-page .host-box h2 { overflow-wrap:anywhere; }
+}
+.house-gallery-empty { padding:clamp(36px,7vw,95px) 0; }
+.house-gallery-card { display:grid; justify-items:center; gap:13px; padding:clamp(25px,7vw,74px); border:1px dashed #8c7b60; text-align:center; border-radius:22px; }
+.house-gallery-card h2,.house-gallery-card p { margin:0; }
+.house-gallery-card p { max-width:35ch; }
+.house-map-disabled { opacity:.6; cursor:default; }
+.house-account-nav { display:flex; gap:8px; flex-wrap:wrap; margin:15px 0 17px; }
+.house-account-nav a { border:1px solid #d0d6c7; border-radius:100px; padding:7px 16px; }
+.house-account-nav a[aria-current] { background:#234537; color:#fff; border-color:#234537; }
+.house-auth-actions { display:flex; flex-wrap:wrap; gap:12px; }
+.house-global-theme { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+.house-global-theme h2,.house-global-theme p { margin:0; }
+.mta-tour-section.house-tour-forest .tour-preview,
+.winter-theme .mta-tour-section.house-tour-forest .tour-preview { background:transparent; overflow:visible; }
+.mta-tour-section.house-tour-forest .tour-preview img,
+.winter-theme .mta-tour-section.house-tour-forest .tour-preview img { aspect-ratio:5 / 3; mix-blend-mode:normal; object-fit:contain; }
+main:not(.winter-theme) .winter-mobile-menu summary { color:var(--foreground); border-color:var(--border); background:#f5f2eb; }
+main:not(.winter-theme) .winter-mobile-menu > div { border-color:var(--border); background:#f9f7ef; }
