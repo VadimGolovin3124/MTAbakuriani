@@ -21,6 +21,7 @@ precision highp float;
 uniform sampler2D landscape;
 uniform vec2 field;
 uniform vec2 look;
+uniform vec2 texel;
 varying vec2 screenPosition;
 void main() {
   vec3 ray = vec3(screenPosition * field, 1.0);
@@ -29,7 +30,12 @@ void main() {
   float azimuth = look.x + atan(ray.x, ray.z);
   float elevation = atan(ray.y, mix(length(ray.xz), ray.z, ${verticalCorrection}));
   vec2 uv = vec2(${forestCentre} + azimuth / ${longitude}, .5 + elevation / ${latitude});
-  gl_FragColor = texture2D(landscape, uv);
+  vec4 center = texture2D(landscape, uv);
+  vec4 neighbors = texture2D(landscape, uv + vec2(texel.x, 0.0))
+    + texture2D(landscape, uv - vec2(texel.x, 0.0))
+    + texture2D(landscape, uv + vec2(0.0, texel.y))
+    + texture2D(landscape, uv - vec2(0.0, texel.y));
+  gl_FragColor = vec4(clamp(center.rgb * 1.8 - neighbors.rgb * 0.2, 0.0, 1.0), 1.0);
 }`;
 
 function shader(gl: WebGLRenderingContext, kind: number, source: string) {
@@ -87,6 +93,7 @@ export function createWorldLens(
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
   const field = gl.getUniformLocation(program, 'field');
   const look = gl.getUniformLocation(program, 'look');
+  const texel = gl.getUniformLocation(program, 'texel');
   const points = [...life.querySelectorAll<HTMLElement>('[data-world-x]')].map(element => ({
     element,
     heading: (Number(element.dataset.worldX) - forestCentre) * longitude,
@@ -124,7 +131,7 @@ export function createWorldLens(
     width = canvas.clientWidth;
     height = canvas.clientHeight;
     if (!width || !height) return;
-    const resolution = Math.min(devicePixelRatio || 1, 2, 3200 / width, 1800 / height);
+    const resolution = Math.min(devicePixelRatio || 1, 3, 4800 / width, 2700 / height);
     canvas.width = Math.round(width * resolution);
     canvas.height = Math.round(height * resolution);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -150,6 +157,7 @@ export function createWorldLens(
       source = resized;
     }
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, source);
+    gl.uniform2f(texel, 1 / (size > limit ? limit : image.naturalWidth), 1 / (size > limit ? Math.round(limit / 3) : image.naturalHeight));
     ready = gl.getError() === gl.NO_ERROR;
     draw();
     camera.toggleAttribute('data-projected', ready);

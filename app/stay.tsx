@@ -400,11 +400,11 @@ export default function Stay({ house }: { house: HouseId }) {
       <section className="hero">
         {winter && <SantaFlight />}
         <picture>
-          {isForest && <source media="(max-width: 720px), (orientation: portrait)" srcSet={exterior(house, winter, 'portrait')} />}
+          
           <img
             ref={hero}
             className={`hero-img${isForest ? ' forest-hero-img' : ''}`}
-            src={isForest ? exterior(house, winter) : '/images/kitchen.webp'}
+            src={isForest ? `${import.meta.env.BASE_URL}exteriors/les-rear-reconstruction.webp` : '/images/kitchen.webp'}
             alt={isForest ? home.caption : t.photoDesc[0]}
             fetchPriority="high"
           />
@@ -428,7 +428,6 @@ export default function Stay({ house }: { house: HouseId }) {
           <div className="winter-book-top"><span><Sparkles size={16}/>{w.stay}</span><span className="winter-badge">{w.season}</span></div>
           <div className="winter-book-price"><strong>${displayPrice}</strong><span>{w.from}</span></div>
           <div className="winter-book-meta"><UserRound size={17}/>{capacity}</div>
-          <a href="#booking" className="button winter-book-button"><CalendarDays size={18}/>{w.book}<ArrowUpRight size={18}/></a>
           <small>{w.summary}</small>
         </aside>}
         <div className="hero-bottom">
@@ -464,7 +463,7 @@ export default function Stay({ house }: { house: HouseId }) {
             <p><strong>{t.sleepingTitle}</strong><br />{beds}</p>
             <p>
               <strong>{t.capacityTitle}</strong><br />
-              {capacity}
+              {displayGuests ? capacity : home.unknown}
             </p>
             {data && (data.settings.nightlyPriceUsd ?? 0) > 0 && <p><strong>{t.nightlyPrice}</strong><br />${data.settings.nightlyPriceUsd}</p>}
             <div className="feature-row">
@@ -780,7 +779,7 @@ export default function Stay({ house }: { house: HouseId }) {
       <ApartmentTour lang={lang} winter={winter} house={house} />
       <section className="location-section section reveal" id="location">
         <div className="location-image">
-          <img src={isForest ? exterior(house, winter, 'portrait') : '/images/desk.webp'} loading="lazy" alt={isForest ? home.caption : t.photoNames[4]} />
+          <img src={isForest ? `${import.meta.env.BASE_URL}exteriors/les-rear-reconstruction.webp` : '/images/desk.webp'} loading="lazy" alt={isForest ? home.caption : t.photoNames[4]} />
           <span>
             <MapPin size={16} />
             {isForest ? home.caption : t.location}

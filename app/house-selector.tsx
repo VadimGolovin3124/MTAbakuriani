@@ -130,7 +130,7 @@ export default function HouseSelector({ lang }: { lang: Lang }) {
     if (!element?.animate) { settle(); return; }
     const animation = element.animate(
       [{ transform: cameraPose(motion.from) }, { transform: cameraPose(motion.to) }],
-      { duration: turnDuration, easing: 'cubic-bezier(.42,.05,.49,.98)', fill: 'both' },
+      { duration: turnDuration, delay: matchMedia('(min-width: 1024px) and (orientation: landscape)').matches ? 260 : 0, easing: 'cubic-bezier(.42,.05,.49,.98)', fill: 'both' },
     );
     let frame = 0;
     const destination = motion.to;
@@ -200,6 +200,7 @@ export default function HouseSelector({ lang }: { lang: Lang }) {
           <WorldLife winter={winter} projection={life} />
         </div>
       </div>
+      <div className={`world-desktop-detail detail-${house}-${winter ? 'winter' : 'summer'}`} aria-hidden="true" />
       <WorldAtmosphere winter={winter} />
       <div className="world-vignette" aria-hidden="true" />
       <header className="world-head">
