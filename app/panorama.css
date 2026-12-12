@@ -217,3 +217,52 @@
   .houses-world .world-turn {font-size:21px}
   .houses-world .world-camera .row-film {--panorama-width:clamp(202cqw,270cqh,260cqw)}
 }
+
+/* One full-width touch target, including the nightly rate. */
+@media (max-width:540px) and (orientation:portrait) {
+  .stay-strip .world-action {
+    width:100%;
+    gap:0;
+    margin-top:3px;
+    border-radius:17px;
+    color:#14271f;
+    background:var(--world-accent);
+    transition:background .18s ease,transform .18s ease,opacity .26s ease;
+  }
+  .stay-strip .world-action > span {
+    width:31%;
+    flex:none;
+    padding-inline:6px;
+    text-align:center;
+    color:inherit;
+    font-size:11px;
+    line-height:1.15;
+    border-right:1px solid #14271f38;
+  }
+  .stay-strip .world-action strong {color:inherit;font-size:23px}
+  .stay-strip .world-action .world-choose {
+    position:static;
+    flex:1;
+    justify-content:space-between;
+    padding:7px 10px 7px 5vw;
+    min-height:52px;
+    gap:6px;
+    border:0;
+    background:none;
+    color:inherit;
+    transform:none;
+  }
+  .stay-strip .world-choose svg {
+    flex:none;
+    width:34px;
+    height:34px;
+    padding:7px;
+    border-radius:50%;
+    color:var(--world-accent);
+    background:#14271f;
+  }
+  .stay-strip .world-choose::after {content:'';position:absolute;inset:0;border-radius:17px}
+  .stay-strip .world-action:active {background:#ffedca;transform:scale(.985)}
+  .stay-strip .world-action:focus-within {outline:2px solid #fff;outline-offset:3px}
+  .stay-strip .world-action .world-choose:focus-visible {outline:none}
+}
