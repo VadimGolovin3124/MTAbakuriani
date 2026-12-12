@@ -1953,3 +1953,7 @@ footer span {
 .location-image .row-frame img{display:block}
 .winter-theme .location-image .row-frame{border-radius:22px}
 @media(max-width:760px){.winter-theme .row-frame .row-cover{object-position:55% 50%}}
+
+html.house-picker, html.house-picker body, html.house-picker .beta-loading {
+  background: #091713;
+}

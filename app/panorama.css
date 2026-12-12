@@ -149,3 +149,25 @@
   .houses-world .world-turn-row {padding-top:5svh;min-height:80px}
   .houses-world .world-turn.turn-right {align-self:end;margin-bottom:-12svh}
 }
+
+/* Extend the scene under system bars, keeping interactive content clear. */
+@media (pointer:coarse), (max-width:780px) {
+  html.house-picker .houses-world {
+    min-height:100dvh;
+    padding-top:calc(16px + env(safe-area-inset-top,0px));
+    padding-inline:max(5vw,env(safe-area-inset-left,0px)) max(5vw,env(safe-area-inset-right,0px));
+    padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  }
+  html.house-picker .world-camera .row-dolly {
+    margin-top:env(safe-area-inset-top,0px);
+  }
+  @supports (-webkit-touch-callout:none) {
+    html.house-picker .houses-world {
+      padding-bottom:calc(78px + env(safe-area-inset-bottom,0px));
+    }
+
+  }
+}
+@media (display-mode:standalone) {
+  html.house-picker .houses-world {padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+}

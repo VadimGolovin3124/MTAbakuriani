@@ -23,6 +23,14 @@ const route = localPath[0];
 if (!route && ['#booking','#space','#gallery','#apartment-3d','#winter-experiences','#location'].includes(locationUrl.hash)) {
   window.location.replace(housePath(lang, 'el') + locationUrl.hash);
 } else {
+  if (!route) {
+    document.documentElement.classList.add('house-picker');
+    document.querySelector('meta[name="viewport"]')?.setAttribute('content', 'width=device-width, initial-scale=1, viewport-fit=cover');
+    const theme = document.createElement('meta');
+    theme.name = 'theme-color';
+    theme.content = '#091713';
+    document.head.append(theme);
+  }
   createRoot(document.getElementById('root')!).render(
     <Suspense fallback={<main className="beta-loading" aria-busy="true" />}>
       {!route ? <Selector lang={lang} /> : route === 'profile' ? <Profile /> : route === 'host' ? <Host /> :
