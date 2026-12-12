@@ -266,3 +266,28 @@
   .stay-strip .world-action:focus-within {outline:2px solid #fff;outline-offset:3px}
   .stay-strip .world-action .world-choose:focus-visible {outline:none}
 }
+
+/* Spread spare portrait height across the details, not above the roof. */
+@media (max-width:540px) and (orientation:portrait) {
+  html.house-picker .houses-world {
+    --spare:clamp(0px,calc(100svh - 98vw - 325px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--toolbar,0px)),180px);
+  }
+  @supports (-webkit-touch-callout:none) {
+    @media (display-mode:browser) {
+      html.house-picker .houses-world {--toolbar:68px}
+    }
+  }
+  .houses-world .world-info {padding-bottom:calc(var(--spare)*.1)}
+  .houses-world .world-title h1 {margin-bottom:calc(5px + var(--spare)*.06)}
+  .houses-world .stay-strip {
+    padding-block:calc(var(--gap) + var(--spare)*.12);
+    gap:calc(var(--gap) + var(--spare)*.14);
+  }
+  .houses-world .stay-strip .world-facts {row-gap:calc(5px + var(--spare)*.08)}
+  .houses-world .stay-strip .world-facts dd {margin-top:calc(3px + var(--spare)*.035)}
+  .houses-world .world-foot {padding-block:calc(var(--spare)*.05)}
+  .houses-world .world-camera .row-film {
+    bottom:calc(var(--spare)*.24);
+    mask-image:linear-gradient(transparent,black 8%,black 78%,transparent 100%);
+  }
+}
