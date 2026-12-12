@@ -29,7 +29,7 @@ if (!route && ['#booking','#space','#gallery','#apartment-3d','#winter-experienc
     const theme = document.createElement('meta');
     theme.name = 'theme-color';
     theme.content = '#091713';
-    document.head.append(theme);
+    document.head.appendChild(theme);
   }
   createRoot(document.getElementById('root')!).render(
     <Suspense fallback={<main className="beta-loading" aria-busy="true" />}>
