@@ -38,7 +38,7 @@ import {
 import { profileCopy } from '@/lib/profile-copy';
 import type { Lang } from '@/lib/i18n';
 import { todayInGeorgia } from '@/lib/dates';
-import { exterior, houses, houseFromUrl, houseNames, housePath, houseWords, selectorPath } from '@/lib/houses';
+import { houses, houseFromUrl, houseNames, housePath, houseWords, selectorPath } from '@/lib/houses';
 type Booking = {
   id: string;
   start: string;
@@ -173,12 +173,12 @@ export default function Profile() {
       ) : !data.user ? (
         <section className="profile-login">
           <div className="profile-login-photo">
-            <img src={house === 'les' ? exterior(house, true, 'portrait') : '/images/bedroom.webp'} alt="" />
+            <img style={house === 'les' ? {objectPosition:'70% center'} : undefined} src={house === 'les' ? import.meta.env.BASE_URL+'exteriors/row-summer.png' : '/images/bedroom.webp'} alt="" />
           </div>
           <div>
             <UserRound size={32} strokeWidth={1.3} />
             <h2>{t.profile}</h2>
-            <p>{houseWords[lang].demo}</p>
+            <p>{({ru:'Войдите через Google, чтобы управлять заявками.',en:'Sign in with Google to manage your requests.',ka:'განაცხადების სამართავად შედით Google-ით.'})[lang]}</p>
             {authError && <p className="form-error">{t.loginFailed}</p>}
             {data.googleReady ? (
               <a
@@ -379,3 +379,5 @@ export default function Profile() {
     </main>
   );
 }
+
+

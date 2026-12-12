@@ -1,4 +1,5 @@
 'use client';
+import { RowLighting } from './row-lighting';
 import ApartmentTour from './apartment-tour';
 import AssistantPreview from './assistant-preview';
 import SantaFlight from './santa-flight';
@@ -51,7 +52,7 @@ import { copy, type Lang } from '@/lib/i18n';
 import { profileCopy } from '@/lib/profile-copy';
 import { dateKey, localDate, stayNights, todayInGeorgia } from '@/lib/dates';
 import { languageFromPath } from '@/lib/seo';
-import { cachedTheme, cacheTheme, exterior, houseDefaults, houseNames, housePath, houseWords, selectorPath, themeCacheKey, type HouseId } from '@/lib/houses';
+import { cachedTheme, cacheTheme, houseDefaults, houseNames, housePath, houseWords, selectorPath, themeCacheKey, type HouseId } from '@/lib/houses';
 import { winterCopy } from './winter-copy';
 import './winter.css';
 import './winter-redesign.css';
@@ -108,7 +109,7 @@ export default function Stay({ house }: { house: HouseId }) {
     w = winterCopy[lang],
     pt = profileCopy[lang],
     locale = { ru, en: enUS, ka }[lang],
-    hero = useRef<HTMLImageElement>(null),
+    hero = useRef<HTMLDivElement>(null),
     drag = useRef<{ x: number; y: number } | null>(null),
     moved = useRef(false);
   const refresh = useCallback(async () => {
@@ -399,25 +400,26 @@ export default function Stay({ house }: { house: HouseId }) {
       </header>
       <section className="hero">
         {winter && <SantaFlight />}
-        <picture>
+        <div ref={hero} className="hero-img row-frame">
           
           <img
-            ref={hero}
-            className={`hero-img${isForest ? ' forest-hero-img' : ''}`}
-            src={isForest ? `${import.meta.env.BASE_URL}exteriors/les-rear-reconstruction.webp` : '/images/kitchen.webp'}
+            style={isForest ? { objectPosition: '66% center' } : undefined}
+            className="row-cover"
+            src={isForest ? import.meta.env.BASE_URL+'exteriors/row-'+(winter?'winter':'summer')+'.png' : '/images/kitchen.webp'}
             alt={isForest ? home.caption : t.photoDesc[0]}
             fetchPriority="high"
           />
-        </picture>
+        {isForest && <RowLighting winter={winter} align={66}/>}
+        </div>
         <div className="hero-shade" />
         <div className="hero-content">
           <div className="eyebrow">{winter ? <span className="winter-season"><Snowflake size={15}/>{w.season} <i/> {houseName}</span> : houseName}</div>
           <h1>
             {isForest ? houseName : winter ? w.hero1 : t.hero1}
             <br />
-            <em>{isForest ? home.forest : winter ? w.hero2 : t.hero2}</em>
+            <em>{isForest ? ({ru:'Две секции вместе',en:'Two sections in one',ka:'ორი სექცია ერთად'})[lang] : winter ? w.hero2 : t.hero2}</em>
           </h1>
-          <p>{isForest ? home.forestHero : winter ? w.heroText : t.heroText}</p>
+          <p>{isForest && <small style={{display:"block"}}>{home.caption}</small>}{isForest ? home.neighbours : [home.fir + '.', home.neighbours].join(' ')}</p>
           <a href="#booking" className="button light">
             {winter ? w.book : t.find}
             <ArrowUpRight size={20} />
@@ -431,7 +433,7 @@ export default function Stay({ house }: { house: HouseId }) {
           <small>{w.summary}</small>
         </aside>}
         <div className="hero-bottom">
-          <span>{isForest ? home.caption : t.smallWorld}</span>
+          <span>{houseName}</span>
           <a href="#space">
             <ArrowDown size={18} />
             {t.feel}
@@ -779,7 +781,10 @@ export default function Stay({ house }: { house: HouseId }) {
       <ApartmentTour lang={lang} winter={winter} house={house} />
       <section className="location-section section reveal" id="location">
         <div className="location-image">
-          <img src={isForest ? `${import.meta.env.BASE_URL}exteriors/les-rear-reconstruction.webp` : '/images/desk.webp'} loading="lazy" alt={isForest ? home.caption : t.photoNames[4]} />
+          <div className="row-frame">
+          <img style={isForest ? { objectPosition: '70% center' } : undefined} src={isForest ? import.meta.env.BASE_URL+'exteriors/row-'+(winter?'winter':'summer')+'.png' : '/images/desk.webp'} loading="lazy" alt={isForest ? home.caption : t.photoNames[4]} />
+          {isForest && <div style={{position:"absolute", inset:0, containerType:"size"}}><RowLighting winter={winter} align={70}/></div>}
+          </div>
           <span>
             <MapPin size={16} />
             {isForest ? home.caption : t.location}
@@ -909,7 +914,7 @@ export default function Stay({ house }: { house: HouseId }) {
             </div>
           ) : !profile?.user ? (
             <div className="booking-login">
-              <p>{({ru:'Войдите как тестовый гость, чтобы заполнить заявку.',en:'Sign in as a test guest to fill in your request.',ka:'განაცხადის შესავსებად შედით როგორც სატესტო სტუმარი.'})[lang]}</p>
+              <p>{({ru:'Войдите через Google, чтобы заполнить заявку.',en:'Sign in with Google to fill in your request.',ka:'განაცხადის შესავსებად შედით Google-ით.'})[lang]}</p>
               {profile?.googleReady ? (
                 <a
                   href="#" onClick={e=>{
@@ -1007,4 +1012,6 @@ export default function Stay({ house }: { house: HouseId }) {
     </main>
   );
 }
+
+
 

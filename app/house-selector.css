@@ -162,13 +162,3 @@
 
 
 
-/* Larger, detailed stills for desktop; the animated panorama remains visible while turning. */
-.world-desktop-detail { display:none; }
-@media (min-width:1024px) and (orientation:landscape) {
-  .world-desktop-detail { display:block; position:absolute; inset:0; pointer-events:none; background-position:center; background-size:cover; opacity:1; transition:opacity 250ms ease; }
-  .houses-world[data-turn] .world-desktop-detail { opacity:0; }
-  .detail-les-summer { background-image:url('../public/exteriors/desktop-les-summer.webp'); }
-  .detail-les-winter { background-image:url('../public/exteriors/desktop-les-winter.webp'); }
-  .detail-el-summer { background-image:url('../public/exteriors/desktop-el-summer.webp'); }
-  .detail-el-winter { background-image:url('../public/exteriors/desktop-el-winter.webp'); }
-}

@@ -1,5 +1,5 @@
 import { guest, googleReady } from '@worker/lib/guest-auth';
-import { db, json, error, sameOrigin, payload, clean } from '@worker/lib/server';
+import { db, json, error, sameOrigin, payload, clean, admin } from '@worker/lib/server';
 import { normalizePhone } from '@worker/lib/whatsapp';
 export const dynamic = 'force-dynamic';
 export async function GET() {
@@ -14,6 +14,7 @@ export async function GET() {
       .all();
     return json({
       user: u,
+      isAdmin: Boolean(await admin()),
       bookings: b.results,
       googleReady: googleReady(),
     });

@@ -8,12 +8,12 @@ const point = (x: number, y: number) => ({
 export function WorldLife({ winter, projection }: { winter: boolean; projection?: Ref<HTMLDivElement> }) {
   return (
     <div className={'world-life' + (projection ? ' in-lens' : '')} ref={projection}>
-      {[[.838,.288]].map(([x,y]) => (
+      {[[.327,winter?.230:.251],[.665,winter?.248:.251]].map(([x,y]) => (
         <div key={x} className="world-roof-smoke" {...point(x,y)}>
-          {Array.from({ length: 7 }, (_, i) => <i key={i} style={{ '--puff': i } as CSSProperties} />)}
+          {Array.from({ length: 12 }, (_, i) => <i key={i} style={{ '--puff': i } as CSSProperties} />)}
         </div>
       ))}
-      {(projection ? [[.06,.25],[.36,.26],[.68,.24]] : [[-.02,.26]]).map(([x,y],group) => (
+      {(projection ? [[.06,.25],[.36,.26],[.68,.24]] : [[.06,.12],[.38,.16]]).map(([x,y],group) => (
         <div className="world-flock-point" key={x} {...point(x,y)}>
           <div className="world-flock" style={{ '--flight-delay': `${-4-group*9}s` } as CSSProperties}>
             {Array.from({ length: winter ? 3 : 5 }, (_, i) => (
@@ -39,10 +39,10 @@ export function WorldPanorama({ winter, texture }: { winter: boolean; texture: R
   );
 }
 
-const particles = Array.from({ length: 30 }, (_, i) => ({
+const particles = Array.from({ length: 62 }, (_, i) => ({
   x: (i * 43 + 7) % 100,
   drift: i % 2 ? 34 + i * 2 : 78 + i * 2,
-  size: 1.5 + (i % 5) * .65,
+  size: 1.3 + (i % 5) * .75,
   depth: i % 3,
   delay: -(i * 2.27 + 1.3),
 }));
@@ -54,7 +54,7 @@ export function WorldAtmosphere({ winter }: { winter: boolean }) {
         <i key={i} className={`world-grain world-grain-${p.depth}`} style={{
           '--x': `${p.x}%`,
           '--wait': `${p.delay}s`,
-          '--speed': `${winter ? 11 + (2 - p.depth) * 4 + i % 4 : 18 + i % 5}s`,
+          '--speed': `${winter ? 8 + (2 - p.depth) * 5 + i % 4 : 18 + i % 5}s`,
           '--size': `${p.size}px`,
           '--drift': `${p.drift}px`,
         } as CSSProperties} />

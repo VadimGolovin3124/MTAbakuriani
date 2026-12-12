@@ -1,5 +1,5 @@
 import { houseDefaults } from '../../lib/houses';
-import { accounts, guest } from './guest-auth';
+import { guest } from './guest-auth';
 import { requestContext } from './context';
 export function db() {
   return requestContext.getStore()!.database;
@@ -18,12 +18,8 @@ export async function settings() {
 export async function admin() {
   const u = await guest();
   if (!u) return null;
-  if (u.id === accounts.host.id) return u;
-  const row = await db()
-    .prepare('SELECT email FROM owners WHERE email=?')
-    .bind(u.email.toLowerCase())
-    .first();
-  return row ? u : null;
+  const uid = requestContext.getStore()?.ownerUid;
+  return uid && u.id === uid ? u : null;
 }
 export function json(data: unknown, status = 200) {
   return Response.json(data, {

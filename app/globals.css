@@ -1945,3 +1945,11 @@ footer span {
 }
 
 .rental-heading { font-size:1rem; font-weight:600; line-height:1.45; margin:1.4rem 0 .5rem; }
+.row-film,.row-frame{container-type:size}
+.row-frame{overflow:hidden}
+.row-frame .row-cover{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 52%}
+.winter-theme .row-frame .row-cover{object-position:50% 51%}
+.location-image .row-frame{position:relative;container-type:normal;border-radius:6px}
+.location-image .row-frame img{display:block}
+.winter-theme .location-image .row-frame{border-radius:22px}
+@media(max-width:760px){.winter-theme .row-frame .row-cover{object-position:55% 50%}}

@@ -635,34 +635,6 @@ export default function Host({ email }: { email: string }) {
               </form>
             </section>
             <Integrations lang={lang} />
-            <section className="host-box">
-              <h2>{t.owner}</h2>
-              <p>{t.ownerHelp}</p>
-              <ul className="owner-list">
-                {data.owners.map((o) => (
-                  <li key={o.email}>{o.email}</li>
-                ))}
-              </ul>
-              <form
-                onSubmit={(e) => {
-                  const f = e.currentTarget;
-                  void action({ action: 'owner', ...formValues(e) }).then(
-                    (ok) => {
-                      if (ok) f.reset();
-                    },
-                  );
-                }}
-              >
-                <label>
-                  {t.email}
-                  <input name="email" type="email" maxLength={160} required />
-                </label>
-                <button className="button" disabled={busy}>
-                  {t.add}
-                  <ArrowUpRight size={18} />
-                </button>
-              </form>
-            </section>
           </TabsContent>
         </Tabs>
       )}

@@ -2,15 +2,16 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { createRequire } from 'node:module';
 import { readdir, readFile } from 'node:fs/promises';
+import { generateKeyPair, exportJWK, SignJWT } from 'jose';
 
 const base = 'http://127.0.0.1';
 const site = 'http://127.0.0.1:5185';
 const require = createRequire(import.meta.url);
-const fromWrangler = createRequire(require.resolve('wrangler/package.json'));
-const { Miniflare, createFetchMock } = fromWrangler('miniflare');
-const { build } = fromWrangler('esbuild');
+const { Miniflare, createFetchMock } = require('miniflare');
+const { build } = require('esbuild');
 let runtime;
 let fetchMock;
+let tokens;
 
 before(async () => {
   const bundle = await build({
@@ -19,9 +20,15 @@ before(async () => {
   });
   fetchMock = createFetchMock();
   fetchMock.disableNetConnect();
+  const { privateKey, publicKey } = await generateKeyPair('RS256');
+  const jwk = await exportJWK(publicKey); jwk.kid = 'test-key'; jwk.alg = 'RS256'; jwk.use = 'sig';
+  fetchMock.get('https://www.googleapis.com').intercept({path:'/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com',method:'GET'}).reply(200,{keys:[jwk]},{headers:{'content-type':'application/json'}}).persist();
+  const now = Math.floor(Date.now()/1000);
+  const issue = async (sub, extra = {}) => new SignJWT({email: sub+'@example.test',email_verified:true,auth_time:now,firebase:{sign_in_provider:'google.com'},...extra}).setProtectedHeader({alg:'RS256',kid:'test-key'}).setSubject(sub).setIssuer('https://securetoken.google.com/beta-test').setAudience('beta-test').setIssuedAt().setExpirationTime('1h').sign(privateKey);
+  tokens = { wrongProvider: await issue('host-uid',{firebase:{sign_in_provider:'password'}}), expired: await new SignJWT({email:'host@example.test',email_verified:true,auth_time:now-7200,firebase:{sign_in_provider:'google.com'}}).setProtectedHeader({alg:'RS256',kid:'test-key'}).setSubject('host-uid').setIssuer('https://securetoken.google.com/beta-test').setAudience('beta-test').setIssuedAt().setExpirationTime('1s ago').sign(privateKey), host: await issue('host-uid',{auth_time:now-40}), freshHost: await issue('host-uid',{auth_time:now-10}), guest: await issue('guest-uid',{auth_time:now-20}), refreshedGuest: await issue('guest-uid',{auth_time:now-20}), freshGuest: await issue('guest-uid',{auth_time:now-10}), guest2: await issue('guest2-uid'), unverified: await issue('guest-uid',{email_verified:false}), wrongProject: await new SignJWT({email:'host@example.test',email_verified:true,auth_time:now,firebase:{sign_in_provider:'google.com'}}).setProtectedHeader({alg:'RS256',kid:'test-key'}).setSubject('host-uid').setIssuer('https://securetoken.google.com/other').setAudience('other').setIssuedAt().setExpirationTime('1h').sign(privateKey) };
   runtime = new Miniflare({
     modules: true, script: bundle.outputFiles[0].text, compatibilityDate: '2026-05-22',
-    compatibilityFlags: ['nodejs_compat'], d1Databases: ['DB_EL','DB_LES'], fetchMock,
+    compatibilityFlags: ['nodejs_compat'], bindings: { FIREBASE_PROJECT_ID: 'beta-test', OWNER_UID: 'host-uid' }, d1Databases: ['DB_EL','DB_LES'], fetchMock,
   });
   const migrations = (await readdir('worker/migrations')).filter(name => name.endsWith('.sql')).sort();
   for (const binding of ['DB_EL','DB_LES']) {
@@ -39,12 +46,12 @@ after(async () => {
   await fetchMock?.close();
 });
 
-async function request(path, house, cookie, payload) {
+async function request(path, house, cookie, payload, origin = site) {
   const response = await runtime.dispatchFetch(`${base}/api/${path}?house=${house}`, {
     method: payload === undefined ? 'GET' : 'POST',
     headers: {
-      Origin: site,
-      ...(cookie ? { Cookie: cookie } : {}),
+      Origin: origin,
+      ...(cookie ? { Authorization: 'Bearer '+cookie } : {}),
       ...(payload !== undefined ? { 'Content-Type': 'application/json' } : {}),
     },
     body: payload === undefined ? undefined : JSON.stringify(payload),
@@ -62,9 +69,12 @@ test('local theme, profiles, calendar locks and outbox are correctly scoped', as
   assert.equal(les.body.settings.nightlyPriceUsd,400);
   assert.equal(les.body.settings.address,'');
   assert.equal((await request('availability','wrong')).status,404);
-  const {cookie: host} = await request('auth/demo','el',null,{account:'host'});
-  const {cookie: guest} = await request('auth/demo','el',null,{account:'guest'});
-  const {cookie: guest2} = await request('auth/demo','les',null,{account:'guest2'});
+  assert.equal((await request('admin','el','host')).status,403);
+  assert.equal((await request('admin','el',tokens.unverified)).status,403);
+  assert.equal((await request('admin','el',tokens.wrongProject)).status,403);
+  assert.equal((await request('admin','el',tokens.wrongProvider)).status,403);
+  assert.equal((await request('admin','el',tokens.expired)).status,403);
+  const {host,guest,guest2} = tokens;
   const start = day(el.body.today,13), end = day(el.body.today,15);
   const details = {start,end,guests:2,name:'Local QA',contact:'+995555010200',locale:'ru'};
   assert.equal((await request('bookings','les',guest,details)).status,503);
@@ -113,4 +123,35 @@ test('local theme, profiles, calendar locks and outbox are correctly scoped', as
   assert.equal((await request('admin/notifications','el',host,{action:'clear_history'})).status,200);
   assert.equal((await request('admin/notifications','el',host)).body.notifications.length,0);
   assert.notEqual((await request('admin/notifications','les',host)).body.notifications.length,0);
+});
+
+test('invalid tokens and legacy role cookies are rejected', async () => {
+  assert.equal((await request('admin','el','mta_beta=host')).status,403);
+  assert.equal((await request('admin','el',tokens.unverified)).status,403);
+  assert.equal((await request('admin','el',tokens.wrongProject)).status,403);
+  assert.equal((await request('admin','el',tokens.wrongProvider)).status,403);
+  assert.equal((await request('admin','el',tokens.expired)).status,403);
+});
+
+test('logout immediately revokes the Firebase sign-in session across both houses', async () => {
+  assert.equal((await request('auth/logout','el',tokens.guest,{},'https://attacker.example')).status,403);
+  const beforeLogout = await request('profile','el',tokens.guest);
+  assert.ok(beforeLogout.body.user);
+  assert.equal((await request('auth/logout','el',tokens.guest,{})).status,200);
+
+  assert.equal((await request('profile','el',tokens.guest)).body.user,null);
+  assert.equal((await request('profile','les',tokens.refreshedGuest)).body.user,null);
+  assert.equal((await request('bookings','el',tokens.refreshedGuest,{
+    start:day(beforeLogout.body.today || new Date().toISOString().slice(0,10),20),
+    end:day(beforeLogout.body.today || new Date().toISOString().slice(0,10),21),
+    guests:1,name:'Revoked',contact:'+995555010200',locale:'en',
+  })).status,401);
+  assert.equal((await request('profile','el',tokens.freshGuest)).body.user.id,'guest-uid');
+  assert.equal((await request('auth/logout','el',tokens.guest,{})).status,200);
+  assert.equal((await request('auth/logout','el',null,{})).status,401);
+
+  assert.equal((await request('admin','el',tokens.host)).status,200);
+  assert.equal((await request('auth/logout','les',tokens.host,{})).status,200);
+  assert.equal((await request('admin','el',tokens.host)).status,403);
+  assert.equal((await request('admin','les',tokens.freshHost)).status,200);
 });

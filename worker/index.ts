@@ -8,8 +8,10 @@ import * as cancel from './api/bookings/cancel/route';
 import * as admin from './api/admin/route';
 import * as notifications from './api/admin/notifications/route';
 import * as assistant from './api/assistant/demo';
+import * as logout from './api/auth/logout';
 
 const routes: Record<string, Record<string, unknown>> = {
+  '/api/auth/logout': logout,
   '/api/availability': availability,
   '/api/profile': profile,
   '/api/bookings': bookings,
@@ -19,7 +21,7 @@ const routes: Record<string, Record<string, unknown>> = {
   '/api/assistant': assistant,
 };
 
-type BetaEnvironment = { DB_EL: D1Database; DB_LES: D1Database };
+type BetaEnvironment = { DB_EL: D1Database; DB_LES: D1Database; FIREBASE_PROJECT_ID?: string; OWNER_UID?: string };
 
 export default {
   async fetch(req: Request, env: BetaEnvironment): Promise<Response> {
@@ -32,22 +34,13 @@ export default {
 
     return requestContext.run({
       request: req,
+      firebaseProjectId: env.FIREBASE_PROJECT_ID,
+      ownerUid: env.OWNER_UID,
       house,
       database: house === 'les' ? env.DB_LES : env.DB_EL,
       commonDatabase: env.DB_EL,
     }, async () => {
       try {
-        if (req.method === 'POST' && (url.pathname === '/api/auth/demo' || url.pathname === '/api/auth/logout')) {
-          if (!sameOrigin(req)) return json({ error: 'forbidden' }, 403);
-          const deleting = url.pathname.endsWith('logout');
-          const account = deleting ? '' : (await payload(req)).account;
-          if (!deleting && account !== 'host' && account !== 'guest' && account !== 'guest2') {
-            return json({ error: 'invalid_details' }, 400);
-          }
-          return Response.json({ ok: true }, {
-            headers: { 'Set-Cookie': `mta_beta=${account}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${deleting ? 0 : 86400}` },
-          });
-        }
         const handler = routes[url.pathname]?.[req.method];
         return typeof handler === 'function' ? await handler(req) : json({ error: 'not_found' }, 404);
       } catch (cause) {

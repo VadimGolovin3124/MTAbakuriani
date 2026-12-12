@@ -1,17 +1,19 @@
+import { RowLighting } from './row-lighting';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, BedDouble, Mountain, Snowflake, Users, Ruler } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, BedDouble, Mountain, Map as PlanIcon, TreePine, Trees, Snowflake, Users, Ruler } from 'lucide-react';
 import { apiFetch } from '@/lib/firebase-client';
 import type { Lang } from '@/lib/i18n';
 import { cachedTheme, cacheTheme, houses, houseDefaults, houseNames, housePath, houseWords, isHouse, selectorPath, themeCacheKey, type HouseId } from '@/lib/houses';
-import { WorldAtmosphere, WorldLife, WorldPanorama } from './world-scene';
-import { createWorldLens, houseYaw } from './world-lens';
+import { WorldAtmosphere, WorldLife } from './world-scene';
+import './complex.css';
 import './house-selector.css';
+import './panorama.css';
 
 type HouseSettings = { area: number; beds: string; maxGuests: number; nightlyPriceUsd: number };
 type CameraTurn = { from: HouseId; to: HouseId; direction: 'right' | 'left' };
-const turnDuration = 1650;
+const turnDuration = 1720;
 const revealProgress = .80;
-const cameraPose = (id: HouseId) => `translate3d(calc(-1 * var(--look-${id})), var(--look-y), 0)`;
+const cameraPose = (id: HouseId) => id === 'les' ? 'translateX(-65.4%)' : 'translateX(-26.65%)';
 
 export default function HouseSelector({ lang }: { lang: Lang }) {
   const selected = new URLSearchParams(location.search).get('house');
@@ -20,12 +22,9 @@ export default function HouseSelector({ lang }: { lang: Lang }) {
   const [motion, setMotion] = useState<CameraTurn | null>(null);
   const [paused, setPaused] = useState(document.hidden);
   const [settings, setSettings] = useState<Partial<Record<HouseId, HouseSettings>>>({});
-  const camera = useRef<HTMLDivElement>(null);
+  const swipe = useRef<{x:number;y:number} | null>(null);
+  const map = useRef<HTMLDialogElement>(null);
   const panorama = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const texture = useRef<HTMLImageElement>(null);
-  const life = useRef<HTMLDivElement>(null);
-  const lens = useRef<ReturnType<typeof createWorldLens>>(null);
   const turnRow = useRef<HTMLDivElement>(null);
   const turnButton = useRef<HTMLButtonElement>(null);
   const restoreArrowFocus = useRef(false);
@@ -36,16 +35,6 @@ export default function HouseSelector({ lang }: { lang: Lang }) {
   const t = houseWords[lang];
   const name = houseNames[house][lang];
   const model = settings[house] ?? houseDefaults[house];
-
-  useEffect(() => {
-    if (!camera.current || !canvas.current || !texture.current || !life.current) return;
-    lens.current = createWorldLens(camera.current, canvas.current, texture.current, life.current, houseYaw(currentHouse.current));
-    return () => { lens.current?.dispose(); lens.current = null; };
-  }, []);
-
-  useLayoutEffect(() => {
-    if (!motion) lens.current?.look(houseYaw(house));
-  }, [house, motion]);
 
   useEffect(() => {
     let active = true;
@@ -113,7 +102,7 @@ export default function HouseSelector({ lang }: { lang: Lang }) {
     }
     restoreArrowFocus.current = keyboard;
     if (keyboard) turnRow.current?.focus({ preventScroll: true });
-    const current: CameraTurn = { from, to: next, direction: from === 'les' ? 'right' : 'left' };
+    const current: CameraTurn = { from, to: next, direction: from === 'el' ? 'right' : 'left' };
     pendingTurn.current = current;
     setMotion(current);
   }, [reveal]);
@@ -130,17 +119,14 @@ export default function HouseSelector({ lang }: { lang: Lang }) {
     if (!element?.animate) { settle(); return; }
     const animation = element.animate(
       [{ transform: cameraPose(motion.from) }, { transform: cameraPose(motion.to) }],
-      { duration: turnDuration, delay: matchMedia('(min-width: 1024px) and (orientation: landscape)').matches ? 260 : 0, easing: 'cubic-bezier(.42,.05,.49,.98)', fill: 'both' },
+      { duration: turnDuration, easing: 'cubic-bezier(.38,.01,.22,1)', fill: 'both' },
     );
     let frame = 0;
     const destination = motion.to;
-    const start = houseYaw(motion.from);
-    const end = houseYaw(destination);
     let revealed = false;
     function updateView() {
       if (pendingTurn.current !== motion) return;
       const progress = animation.effect?.getComputedTiming().progress ?? 0;
-      lens.current?.look(start + (end - start) * progress, .033 * Math.sin(Math.PI * progress));
       if (!revealed && progress >= revealProgress) {
         revealed = true;
         reveal(destination);
@@ -171,11 +157,11 @@ export default function HouseSelector({ lang }: { lang: Lang }) {
 
   useEffect(() => {
     function key(event: KeyboardEvent) {
-      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return;
+      if (map.current?.open || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return;
       if (event.target instanceof HTMLElement && !event.target.closest('.world-turn') &&
         event.target.closest('a,button,input,select,textarea,[contenteditable]')) return;
       const facing = currentHouse.current;
-      if ((facing === 'les' && event.key === 'ArrowRight') || (facing === 'el' && event.key === 'ArrowLeft')) {
+      if ((facing === 'les' && event.key === 'ArrowLeft') || (facing === 'el' && event.key === 'ArrowRight')) {
         event.preventDefault();
         turn(true);
       }
@@ -184,27 +170,48 @@ export default function HouseSelector({ lang }: { lang: Lang }) {
     return () => window.removeEventListener('keydown', key);
   }, [turn]);
 
+  function chooseOnMap(id: HouseId) {
+    map.current?.close();
+    if (id !== house) turn(false);
+  }
+  const planLabel = {ru:'На плане', en:'Site plan', ka:'გეგმაზე'}[lang];
   return (
     <main
       className={`houses-world ${winter ? 'world-winter' : ''} ${lang === 'ka' ? 'lang-ka' : ''}`}
+      data-house={motion?.to ?? house}
+      onTouchStart={e=>{swipe.current=e.touches.length===1 && !map.current?.open ? {x:e.touches[0].clientX,y:e.touches[0].clientY} : null}}
+      onTouchEnd={e=>{
+        if(swipe.current===null)return;
+        const delta=e.changedTouches[0].clientX-swipe.current.x;
+        const vertical=Math.abs(e.changedTouches[0].clientY-swipe.current.y);
+        swipe.current=null;
+        if(Math.abs(delta)>vertical*1.6 && (house==='les'?delta>55:delta< -55)) turn(false);
+      }}
       data-turn={motion?.direction}
       data-revealed={!!motion && house === motion.to}
       data-scene-paused={paused}
     >
-      <div className="world-camera" aria-hidden="true" ref={camera}>
-        <div ref={panorama} className="world-panorama" data-facing={motion?.to ?? house}>
-          <WorldPanorama winter={winter} texture={texture} />
-        </div>
-        <div className="world-projector">
-          <canvas ref={canvas} />
-          <WorldLife winter={winter} projection={life} />
+      <div className="world-camera" aria-hidden="true">
+        <div className="row-dolly">
+          <div className="row-film" ref={panorama} style={{transform:cameraPose(house)}}>
+            <img src={import.meta.env.BASE_URL+'exteriors/row-'+(winter?'winter':'summer')+'.png'} alt="" fetchPriority="high" />
+            <RowLighting winter={winter}/>
+            <WorldLife winter={winter}/>
+            <div className={'row-focus '+house}/>
+            <div className="hearth-glow" />
+          </div>
         </div>
       </div>
-      <div className={`world-desktop-detail detail-${house}-${winter ? 'winter' : 'summer'}`} aria-hidden="true" />
       <WorldAtmosphere winter={winter} />
       <div className="world-vignette" aria-hidden="true" />
       <header className="world-head">
         <a className="world-brand" href={selectorPath(lang)}><Mountain size={25} strokeWidth={1.3}/><span>mta <small>BAKURIANI</small></span></a>
+        <nav className="house-rail" aria-label={t.switchHouse}>
+          {(['el','les'] as const).map(id=><button key={id} type="button" aria-pressed={house===id} onClick={()=>{if(id!==house) turn(false)}}>
+            {id==='el'?<TreePine/>:<Trees/>}{houseNames[id][lang]}
+          </button>)}
+        </nav>
+        <button className="plan-open" disabled={!!motion} onClick={()=>map.current?.showModal()}><PlanIcon size={17}/>{planLabel}</button>
         <div className="world-langs" aria-label="Language / Язык / ენა">
           {(['ru', 'en', 'ka'] as const).map(id => <a href={`${selectorPath(id)}?house=${house}`} aria-current={id === lang ? 'page' : undefined} key={id}>{id === 'ka' ? 'GE' : id.toUpperCase()}</a>)}
         </div>
@@ -212,35 +219,55 @@ export default function HouseSelector({ lang }: { lang: Lang }) {
       <div className="world-turn-row" ref={turnRow} tabIndex={-1}>
         <button
           ref={turnButton}
-          className={`world-turn ${scene === 'les' ? 'turn-right' : 'turn-left'}`}
+          className={`world-turn ${scene === 'el' ? 'turn-right' : 'turn-left'}`}
           type="button" onClick={event => turn(event.detail === 0)}
           disabled={!!motion} aria-hidden={!!motion}
           aria-label={`${t.homeSelect} · ${houseNames[destination][lang]}`}
         >
-          {scene === 'les' ? <ArrowRight size={21} /> : <ArrowLeft size={21} />}
+          {scene === 'el' ? <ArrowRight size={21} /> : <ArrowLeft size={21} />}
           <span>{houseNames[destination][lang]}</span>
         </button>
       </div>
 
       <section className="world-info" aria-live="polite">
         <div className="world-title" key={house}>
-          <p>{winter && <Snowflake size={14} />}{t.identify}</p>
+          <p>{winter && <Snowflake size={15} />}{t.identify}</p>
           <h1>{name}</h1>
           <span>{house === 'les' ? t.forest : t.fir}</span>
         </div>
+      </section>
+      <div className="stay-strip">
         <dl className="world-facts">
           <div><dt><Ruler size={15} />{t.area}</dt><dd>{model.area} m²</dd></div>
           <div><dt><Users size={15} />{t.capacity}</dt><dd>{model.maxGuests || t.unknown}</dd></div>
           <div className="world-beds"><dt><BedDouble size={15} />{t.beds}</dt><dd>{model.beds || (house === 'les' ? t.forestBeds : t.firBeds)}</dd></div>
         </dl>
-      </section>
       <div className="world-action">
         <a className="world-choose" href={housePath(lang, house)} aria-disabled={!!motion} tabIndex={motion ? -1 : undefined}
           onClick={event => { if (pendingTurn.current) event.preventDefault(); }}>{t.choose}<ArrowUpRight size={18}/></a>
-        <span>${model.nightlyPriceUsd} {t.night}</span>
+        <span><strong>${model.nightlyPriceUsd}</strong>{t.night}</span>
       </div>
+      </div>
+      <dialog ref={map} className="estate site-plan" aria-label={planLabel} onClick={e=>{if(e.target===map.current) map.current?.close()}}>
+        <button type="button" className="plan-close" aria-label={({ru:'Закрыть',en:'Close',ka:'დახურვა'})[lang]} onClick={()=>map.current?.close()}>×</button>
+      <figure>
+        <div className="estate-map">
+          <img src={import.meta.env.BASE_URL+'exteriors/complex.png'} alt={t.caption} width="1048" height="716" loading="lazy"/>
+          <svg viewBox="0 0 1048 716" aria-hidden="true">
+            {houses.map(id => <g key={id} className={id} data-active={house===id}>
+              <path onClick={()=>chooseOnMap(id)} d={id==='les'?'M459 406 L513 351 L651 399 L600 459 L598 584 L459 530 Z':'M382 317 L434 266 L495 282 L441 337 L441 460 L382 436 Z'}/>
+              <polyline points={id==='les'?'556,413 676,323 774,323':'422,334 330,142 241,142'}/>
+              <circle cx={id==='les'?556:422} cy={id==='les'?413:334} r="8"/>
+            </g>)}
+          </svg>
+          {houses.map(id=><button type="button" className={'pin '+id} key={id} aria-pressed={house===id} onClick={()=>chooseOnMap(id)}>{houseNames[id][lang]}</button>)}
+        </div>
+        <figcaption>{{ru:'Исходный план MONS до объединения секций. У «Леса» одна терраса без перегородки и один дымоход.',en:'Original MONS layout before the units were joined. Forest has one continuous terrace and one chimney.',ka:'MONS-ის თავდაპირველი გეგმა სექციების გაერთიანებამდე. „ტყეს“ აქვს ერთი მთლიანი ტერასა და ერთი საკვამური.'}[lang]}</figcaption>
+      </figure>
+        <p>{t.neighbours}</p>
+      </dialog>
       <footer className="world-foot">
-        <span>{t.caption}{house === 'les' && model.area === houseDefaults.les.area && ` · ${t.estimate}`}</span>
+        <span>{t.caption}</span>
         <a href={`${import.meta.env.BASE_URL}host?house=${house}&lang=${lang}`}>{({ ru: 'Для хозяйки', en: 'Host panel', ka: 'მასპინძლისთვის' })[lang]}</a>
       </footer>
     </main>

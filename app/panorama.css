@@ -1,0 +1,151 @@
+.houses-world {
+  --world-accent:#ffe2ab;
+  --base:#091713;
+  grid-template-rows:auto 1fr auto auto auto;
+  row-gap:clamp(12px,2.2svh,28px);
+  padding:clamp(18px,3svh,38px) clamp(22px,4.7vw,100px) max(15px,env(safe-area-inset-bottom));
+  background:var(--base);
+}
+.houses-world .world-camera,.world-camera .row-dolly{background:var(--base)}
+.world-camera .row-dolly{inset:0;height:auto;transform-origin:50% 0}
+.world-camera .row-film{
+  --panorama-width:clamp(208cqw,223cqh,290cqw);
+  left:51%;top:min(0px,calc(42cqh - 30cqw));translate:none;
+  mask-image:linear-gradient(black 85%,transparent);
+}
+.row-film .row-focus{border:0;box-shadow:0 0 4vw 1vw #03131140,0 0 0 300vw #03131140;border-radius:2%;height:48%}
+.row-film .hearth-glow{position:absolute;left:64.5%;top:73%;width:4%;height:12%;background:radial-gradient(ellipse,#ffb6556b,transparent 68%);mix-blend-mode:screen;animation:lantern 3.1s ease-in-out infinite alternate}
+@keyframes lantern{0%,42%,89%{opacity:.46}35%,63%,100%{opacity:.95}}
+.houses-world .world-vignette{background:linear-gradient(180deg,#08121b99,transparent 22%,transparent 51%,#08151080 73%,var(--base) 95%),radial-gradient(ellipse 74% 61% at 0% 87%,#081611f5,transparent),linear-gradient(90deg,#07151049,transparent 26%,transparent 85%,#08151045)}
+.houses-world .world-camera{perspective:130vw}
+.houses-world[data-turn] .row-dolly{animation:travel 1720ms both}
+.houses-world[data-turn=left]{--bank:-1}
+.houses-world[data-turn=right]{--bank:1}
+@keyframes travel{
+  0%,100%{transform:translateZ(0)}
+  38%{transform:translateZ(-11vw) rotateY(calc(var(--bank)*-3deg)) rotateZ(calc(var(--bank)*-.45deg)) translateY(-1.8%)}
+  72%{transform:translateZ(-3vw) rotateY(calc(var(--bank)*1deg)) translateY(-.4%)}
+}
+.row-film .world-roof-smoke{margin:0;clip-path:none;transform:translate(-50%,-100%);width:2.8%;height:auto}
+.row-film .world-roof-smoke i{left:22%;top:auto;bottom:-4%;width:56%;height:65%;animation:steam 8.4s calc(-.7s * var(--puff)) linear infinite;transform-origin:center bottom;filter:blur(4px)}
+.row-film .world-roof-smoke i:nth-child(2n){width:49%;left:26%;filter:blur(7px)}
+@keyframes steam{
+  0%{opacity:0;transform:translate(0,0) scale(.24)}
+  9%{opacity:.52;transform:translate(1%,-16%) scale(.4)}
+  35%{opacity:.32;transform:translate(24%,-92%) scale(.95,1.25)}
+  65%{opacity:.18;transform:translate(99%,-185%) scale(1.65,1.35)}
+  100%{opacity:0;transform:translate(238%,-296%) scale(2.6,2)}
+}
+.world-head .plan-open,.house-rail button{display:inline-flex;align-items:center;justify-content:center;gap:9px;color:inherit;cursor:pointer}
+.world-head .plan-open{border:none;background:none;font-size:15px;text-shadow:0 1px 5px #000}
+.house-rail{display:flex;position:absolute;left:50%;transform:translateX(-50%);background:#0b1b1b80;backdrop-filter:blur(15px);border:1px solid #fff4;border-radius:40px;padding:4px;isolation:isolate}
+.house-rail button{min-height:39px;width:108px;font-size:15px;transition:color .5s}
+.house-rail svg{width:19px;stroke-width:1.5}
+.house-rail:before{content:'';position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);background:var(--world-accent);border-radius:40px;z-index:-1;transition:transform .65s cubic-bezier(.2,.68,.25,1)}
+[data-house=les] .house-rail:before{transform:translateX(100%)}
+[data-house=les] .house-rail button:last-child,[data-house=el] .house-rail button:first-child{color:#12251d}
+.houses-world .world-turn-row{align-items:center;min-height:25svh;padding-top:12svh}
+.houses-world .world-turn{font:italic 27px Georgia,serif;gap:14px;padding:0;filter:drop-shadow(0 1px 6px #000)}
+.houses-world .world-turn svg{width:34px;height:34px;stroke-width:1.35}
+.houses-world .world-title h1{font-size:clamp(78px,min(10vw,13svh),160px);letter-spacing:-.045em;margin:15px 0 12px}
+.houses-world .world-title>span{font-size:clamp(20px,2vw,32px);text-shadow:0 2px 10px #000}
+.houses-world .world-info{max-width:100%;text-shadow:0 2px 22px #0008}
+.stay-strip{grid-row:4;position:relative;display:flex;align-items:center;justify-content:space-between;gap:26px;padding:clamp(16px,2.2svh,32px) 0;border-block:1px solid #ffe6b841;transition:opacity .3s,transform .4s}
+.houses-world[data-turn][data-revealed=false] .stay-strip{opacity:0;transform:translateY(10px);transition-duration:.15s}
+.stay-strip .world-facts{background:none;backdrop-filter:none;padding:0;margin:0;border:none;display:grid;grid-template-columns:auto auto 1fr;gap:0;max-width:none}
+.stay-strip .world-facts>div{padding:0 clamp(15px,2vw,40px);border-left:1px solid #fff3;min-width:0}
+.stay-strip .world-facts>div:first-child{padding-left:0;border:none}
+.stay-strip .world-facts dt{font-size:14px;gap:8px;color:#ecd4aa;white-space:nowrap}
+.stay-strip .world-facts dd{font-size:clamp(15px,1.13vw,19px);overflow-wrap:anywhere}
+.stay-strip .world-action{grid-row:auto;display:flex;flex-direction:row-reverse;align-items:center;gap:clamp(16px,2vw,36px);white-space:nowrap}
+.stay-strip .world-action span{display:grid;text-align:right;color:#ede4d3;font-size:14px}
+.stay-strip strong{font:36px/1 Georgia,serif;color:#fff6e5}
+.stay-strip .world-choose{min-height:58px;font-size:16px;padding:0 24px;gap:28px}
+.houses-world .world-foot{padding:0;border:none;font-size:12px;align-items:center;color:#d3cebf}
+
+@media(max-width:1050px){
+  .stay-strip .world-facts{grid-template-columns:auto 1fr;gap:14px 0}
+  .stay-strip .world-facts .world-beds{grid-column:1/-1;border:0;padding:0}
+  .stay-strip .world-action{display:grid;justify-items:end;gap:14px}
+  .stay-strip .world-action span{grid-row:1}
+}
+@media(max-width:780px),(orientation:portrait){
+  .houses-world{padding:16px 5vw max(14px,env(safe-area-inset-bottom));gap:16px}
+  .houses-world .world-head{flex-wrap:wrap;gap:6px}
+  .world-head .plan-open{font-size:13px;padding:7px;gap:5px}
+  .house-rail{position:relative;order:3;left:auto;transform:none;flex-basis:fit-content;margin:10px auto 0}
+  .world-head:after{content:'';order:2;flex-basis:100%;height:0}
+  .house-rail button{width:94px;min-height:33px;font-size:14px}
+  .world-camera .row-film{--panorama-width:294cqw;left:50%;top:0;mask-image:linear-gradient(black 86%,transparent)}
+  .world-camera .row-dolly{top:clamp(20px,calc(21svh - 23vw),110px);mask-image:linear-gradient(transparent,#000 15vw)}
+  .houses-world .world-camera{background:linear-gradient(160deg,#22353e,#111e1e 28%,var(--base) 62%)}
+  .houses-world .world-vignette{background:linear-gradient(180deg,#0b161637,transparent 28%,transparent 55%,#091713a8 75%,var(--base))}
+  .houses-world .world-turn-row{min-height:max(170px,calc(21svh + 64vw - 156px));padding:0;align-items:end}
+  .houses-world .world-turn{font-size:21px;gap:7px}
+  .houses-world .world-title h1{font-size:clamp(58px,12vw,94px);margin:9px 0}
+  .houses-world .world-title>span{min-height:0;display:block;font-size:clamp(19px,4.5vw,27px)}
+  .houses-world .world-title p{font-size:10px}
+  .stay-strip{display:grid;gap:15px;padding:15px 0}
+  .stay-strip .world-action{display:flex;justify-content:space-between;align-items:center}
+  .stay-strip .world-action span{text-align:left;font-size:12px}
+  .stay-strip .world-choose{min-height:50px;gap:12px;font-size:15px;padding-inline:17px;white-space:normal}
+  .stay-strip strong{font-size:31px}
+  .stay-strip .world-facts dt{font-size:13px}
+  .stay-strip .world-facts dd{font-size:15px;margin:3px 0;min-height:0}
+  .stay-strip .world-facts{gap:10px 0;width:100%;grid-template-columns:40% 60%}
+  .houses-world .world-foot{font-size:11px;line-height:1.4}
+  .world-camera .row-film .world-roof-smoke i{filter:blur(2px)}
+}
+@media(max-width:380px){
+  .houses-world .world-brand svg{display:none}
+  .houses-world .world-head{gap:3px}
+  .world-head .plan-open svg{display:none}
+  .houses-world .world-langs a{padding:7px}
+}
+@media(prefers-reduced-motion:reduce){
+  .house-rail:before,.house-rail button,.stay-strip,.row-focus{transition:none}
+  .hearth-glow{animation:none}
+}
+@media(max-height:610px) and (orientation:landscape){
+  .houses-world .world-turn-row{min-height:90px;padding-top:0}
+  .houses-world .world-title h1{font-size:54px}
+  .houses-world{row-gap:10px}
+}
+
+/* Desktop composition: reserve a quiet column for copy and fit the terrace
+   above the booking strip. Keep the same 3:1 projection during travel. */
+@media (min-width:1051px) and (orientation:landscape) and (hover:hover) and (pointer:fine) {
+  .houses-world {
+    --gutter:max(4.7vw,calc(50vw - 99svh));
+    padding-inline:var(--gutter);
+  }
+  .houses-world .world-camera {
+    inset-inline:max(0px,calc(50vw - 110svh));
+  }
+  .houses-world .world-camera .row-film {
+    --panorama-width:min(171cqw,242cqh);
+    left:60%;
+    top:calc(36cqh - min(28.5cqw,40.33cqh));
+    mask-image:linear-gradient(transparent,black 5%,black 86%,transparent 100%),
+      linear-gradient(90deg,transparent,black 10%,black 91%,transparent);
+    mask-composite:intersect;
+  }
+  .houses-world .row-film .row-focus {display:none}
+  .houses-world .world-vignette {
+    background:linear-gradient(180deg,#07131bbb,transparent 21%,transparent 63%,var(--base) 79%),
+      linear-gradient(90deg,var(--base) 0%,#091713cc 15%,transparent 41%,transparent 86%,#09171377);
+  }
+  .houses-world .world-info {
+    max-width:min(26vw,52svh);
+    margin-bottom:clamp(8px,5svh,72px);
+  }
+  .houses-world .world-title>span {
+    display:block;
+    text-wrap:balance;
+    line-height:1.18;
+    font-size:clamp(21px,min(2vw,3.3svh),34px);
+  }
+  .houses-world .world-title h1 {font-size:clamp(72px,min(9vw,13svh),160px)}
+  .houses-world .world-turn-row {padding-top:5svh;min-height:80px}
+  .houses-world .world-turn.turn-right {align-self:end;margin-bottom:-12svh}
+}

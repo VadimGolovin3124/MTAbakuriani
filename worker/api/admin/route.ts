@@ -71,16 +71,6 @@ export async function POST(req: Request) {
       ).bind(String(p.winterTheme)).run();
       return json({ ok: true });
     }
-    if (p.action === 'owner') {
-      const email = clean(p.email, 160).toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-        throw new Error('invalid_details');
-      await db()
-        .prepare('INSERT OR IGNORE INTO owners (email) VALUES (?)')
-        .bind(email)
-        .run();
-      return json({ ok: true });
-    }
     if (p.action === 'block') {
       const dates = stayNights(p.start, p.end),
         id = crypto.randomUUID();
