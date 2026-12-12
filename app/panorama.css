@@ -147,7 +147,7 @@
   }
   .houses-world .world-title h1 {font-size:clamp(72px,min(9vw,13svh),160px)}
   .houses-world .world-turn-row {padding-top:5svh;min-height:80px}
-  .houses-world .world-turn.turn-right {align-self:end;margin-bottom:-12svh}
+
 }
 
 /* Extend the scene under system bars, keeping interactive content clear. */
@@ -289,5 +289,28 @@
   .houses-world .world-camera .row-film {
     bottom:calc(var(--spare)*.24);
     mask-image:linear-gradient(transparent,black 8%,black 78%,transparent 100%);
+  }
+}
+
+.houses-world[data-house=el] .hearth-glow {opacity:0;animation:none}
+@media (prefers-reduced-motion:no-preference) {
+  .bay-shade {transition:opacity .38s ease-out}
+  .bay-shade[opacity="0"] {transition:opacity .52s ease-in-out .38s}
+}
+
+/* Anchor both directions independently of line wrapping in the house details. */
+.houses-world .world-turn-row {
+  position:absolute;
+  grid-row:auto;
+  inset-inline:var(--gutter,5vw);
+  top:40svh;
+  transform:translateY(-50%);
+  padding:0;
+  min-height:0;
+  align-items:center;
+}
+@media (orientation:portrait), (max-width:780px) {
+  .houses-world .world-turn-row {
+    top:calc(env(safe-area-inset-top,0px) + 30svh);
   }
 }

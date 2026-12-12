@@ -1,4 +1,5 @@
 'use client';
+import { useLogout } from '../use-logout';
 import {apiFetch,signInGoogle} from '@/lib/firebase-client';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import {
@@ -94,6 +95,7 @@ export default function Profile() {
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
+  const exit = useLogout(lang);
   async function mutate(path: string, body: unknown) {
     setBusy(true);
     setNotice('');
@@ -259,12 +261,13 @@ export default function Profile() {
             )}
             <button
               className="profile-logout"
-              disabled={busy}
-              onClick={() => void mutate('/api/auth/logout', {})}
+              disabled={busy || exit.pending}
+              onClick={exit.logout}
             >
               <LogOut size={16} />
               {t.logout}
             </button>
+            {exit.warning && <p role="alert">{exit.warning}</p>}
           </aside>
           <section className="profile-bookings">
             <div className="profile-bookings-heading">

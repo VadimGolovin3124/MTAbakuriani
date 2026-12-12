@@ -2,7 +2,7 @@ import { useId } from 'react';
 
 // Both seasonal panoramas share the same 2172 × 724 facade coordinates.
 // Keep the eaves, fences and snow outside the unoccupied bays.
-export function RowLighting({ winter, align = 50 }: { winter: boolean; align?: number }) {
+export function RowLighting({ winter, align = 50, active = "les" }: { active?: "les" | "el"; winter: boolean; align?: number }) {
   const id = useId().replace(/:/g, '');
   const src = import.meta.env.BASE_URL + 'exteriors/row-' + (winter ? 'winter' : 'summer') + '.png';
   return (
@@ -12,11 +12,15 @@ export function RowLighting({ winter, align = 50 }: { winter: boolean; align?: n
       transform:'translate(-'+align+'%, -50%)'
     }}>
       <defs>
-        <clipPath id={id+'-bays'}>
+        <mask id={id+'-bays'} maskUnits="userSpaceOnUse" x="0" y="0" width="2172" height="724" fill="white">
           <path d="M83 285 H408 V507 L346 521 V599 H100 V502 L83 505 Z
                    M750 285 H1084 V600 H768 V502 L750 509 Z
                    M1763 295 H2090 V506 L2075 503 V601 H1831 V519 L1763 504 Z"/>
-        </clipPath>
+          <path className="bay-shade" opacity={active === 'el' ? 0 : 1}
+            d="M408 285 H750 V509 L720 520 V600 H431 V502 L408 507 Z"/>
+          <path className="bay-shade" opacity={active === 'les' ? 0 : 1}
+            d="M1084 295 H1763 V504 L1831 519 V626 H1084 Z"/>
+        </mask>
         <filter id={id+'-dusk'} colorInterpolationFilters="sRGB" x="0" y="0" width="100%" height="100%">
           {/* Retain blue skylight reflections and compress the amber lamp highlights. */}
           <feColorMatrix values={winter
@@ -29,7 +33,7 @@ export function RowLighting({ winter, align = 50 }: { winter: boolean; align?: n
           </feComponentTransfer>
         </filter>
       </defs>
-      <g clipPath={'url(#'+id+'-bays)'}>
+      <g mask={'url(#'+id+'-bays)'}>
         <image href={src} width="2172" height="724" filter={'url(#'+id+'-dusk)'}/>
       </g>
     </svg>

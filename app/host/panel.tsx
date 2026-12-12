@@ -1,4 +1,5 @@
 'use client';
+import { useLogout } from '../use-logout';
 import {apiFetch} from '@/lib/firebase-client';
 import { cacheTheme, houseFromUrl, houses, houseNames, houseWords, selectorPath } from '@/lib/houses';
 import Integrations from './integrations';
@@ -277,6 +278,7 @@ export default function Host({ email }: { email: string }) {
     } | null>(null),
     [ready, setReady] = useState(false),
     [winter, setWinter] = useState(false);
+  const exit = useLogout(lang);
   const t = words[lang];
   const load = useCallback(async () => {
     try {
@@ -356,11 +358,10 @@ export default function Host({ email }: { email: string }) {
               <SelectItem value="ka">GE</SelectItem>
             </SelectContent>
           </Select>
-          <a href="#" onClick={e=>{e.preventDefault();void apiFetch('/api/auth/logout',{method:'POST'}).then(()=>location.assign('/'))}} target="_top">
-            {t.signout}
-          </a>
+          <button type="button" disabled={exit.pending} onClick={exit.logout}>{t.signout}</button>
         </div>
       </header>
+      {exit.warning && <p role="alert">{exit.warning}</p>}
       <div className="host-title">
         <span className="eyebrow">MTA · BAKURIANI</span>
         <h1>{t.title}</h1>

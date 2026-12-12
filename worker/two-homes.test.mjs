@@ -155,3 +155,17 @@ test('logout immediately revokes the Firebase sign-in session across both houses
   assert.equal((await request('admin','el',tokens.host)).status,403);
   assert.equal((await request('admin','les',tokens.freshHost)).status,200);
 });
+
+test('failed credentials share a cooldown across houses without blocking logout or public dates', async () => {
+  const db = await runtime.getD1Database('DB_EL');
+  await db.prepare('DELETE FROM beta_login_attempts').run();
+  for(let i=0;i<10;i++) assert.equal((await request('admin','el',tokens.expired)).status,403);
+  const limited = await request('admin','les',tokens.expired);
+  assert.equal(limited.status,429);
+  assert.ok(limited.body.retryAfter > 0 && limited.body.retryAfter <= 60);
+  assert.equal((await request('availability','les')).status,200);
+  assert.equal((await request('profile','les',tokens.guest2)).body.user.id,'guest2-uid');
+  assert.equal((await request('auth/logout','les',tokens.guest2,{})).status,200);
+  await db.prepare('UPDATE beta_login_attempts SET created=created-61').run();
+  assert.equal((await request('admin','les',tokens.freshHost)).status,200);
+});

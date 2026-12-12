@@ -16,18 +16,18 @@ export async function apiFetch(path: string, init: RequestInit = {}, house?: Hou
   url.searchParams.set('house', house ?? houseFromUrl(current));
   const a = auth();
   if (path === '/api/auth/logout') {
-    if (!a) return Response.json({ok:true});
+    if (!a) throw Error('auth_not_configured');
     await a.authStateReady();
     const user = a.currentUser;
     if (!user) return Response.json({ok:true});
     const headers = new Headers(init.headers);
     headers.set('Authorization', `Bearer ${await user.getIdToken()}`);
-    const response = await fetch(url, { ...init, headers, credentials: 'same-origin', cache: 'no-store' });
-    if (response.ok || response.status === 401) {
+    const response = await fetch(url, { ...init, headers, credentials: 'same-origin', cache: 'no-store', redirect:'error', signal:AbortSignal.timeout(12000) });
+    if (response.ok && (await response.json() as {ok?:boolean} | null)?.ok === true) {
       await signOut(a);
       return Response.json({ok:true});
     }
-    return response;
+    throw Error('logout_not_confirmed');
   }
   const headers = new Headers(init.headers);
   if (a) {
@@ -36,9 +36,21 @@ export async function apiFetch(path: string, init: RequestInit = {}, house?: Hou
   }
   return fetch(url, { ...init, headers, credentials: 'same-origin' });
 }
+let popupOpen = false;
+let attempts: number[] = [];
 export async function signInGoogle(reload = true) {
   const a = auth();
   if (!a) throw Error('auth_not_configured');
-  await signInWithPopup(a, new GoogleAuthProvider());
+  const now = Date.now();
+  attempts = attempts.filter(at => now - at < 60000);
+  if (popupOpen || attempts.length >= 5) throw Error('login_rate_limit');
+  attempts.push(now);
+  popupOpen = true;
+  try {
+    await signInWithPopup(a, new GoogleAuthProvider());
+    attempts = [];
+  } finally {
+    popupOpen = false;
+  }
   if (reload) location.reload();
 }

@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { HouseId } from '../../lib/houses';
-import type { Guest } from './guest-auth';
+import type { Guest, FirebaseIdentity } from './guest-auth';
 
 export const requestContext = new AsyncLocalStorage<{
   request: Request;
@@ -9,5 +9,6 @@ export const requestContext = new AsyncLocalStorage<{
   house: HouseId;
   database: D1Database;
   commonDatabase: D1Database;
+  verified?: FirebaseIdentity | null;
   identity?: Promise<Guest | null>;
 }>();

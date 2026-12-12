@@ -8,7 +8,13 @@ const local = {
   port: 5185,
   strictPort: true,
   proxy: { '/api': { target: 'http://127.0.0.1:8795' } },
-  headers: { 'X-Robots-Tag': 'noindex, nofollow' },
+  headers: {
+    'X-Robots-Tag': 'noindex, nofollow',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'SAMEORIGIN',
+    'Content-Security-Policy': "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+  },
 };
 
 export default defineConfig({

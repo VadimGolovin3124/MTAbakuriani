@@ -195,7 +195,7 @@ export default function HouseSelector({ lang }: { lang: Lang }) {
         <div className="row-dolly">
           <div className="row-film" ref={panorama} style={{transform:cameraPose(house)}}>
             <img src={import.meta.env.BASE_URL+'exteriors/row-'+(winter?'winter':'summer')+'.png'} alt="" fetchPriority="high" />
-            <RowLighting winter={winter}/>
+            <RowLighting winter={winter} active={motion?.to ?? house}/>
             <WorldLife winter={winter}/>
             <div className={'row-focus '+house}/>
             <div className="hearth-glow" />

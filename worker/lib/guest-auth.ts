@@ -39,7 +39,8 @@ export async function verifyFirebaseIdentity(req: Request): Promise<FirebaseIden
   } catch { return null; }
 }
 async function resolve(req: Request): Promise<Guest | null> {
-  const identity = await verifyFirebaseIdentity(req);
+  const checked = requestContext.getStore()?.verified;
+  const identity = checked === undefined ? await verifyFirebaseIdentity(req) : checked;
   if (!identity) return null;
   const commonDatabase = requestContext.getStore()?.commonDatabase;
   if (!commonDatabase) return null;
@@ -54,4 +55,22 @@ async function resolve(req: Request): Promise<Guest | null> {
   const user = { ...profile, phone: existing?.phone || '' };
   await db().prepare("INSERT INTO guests (id,email,name,phone,created) VALUES (?,?,?,'',?) ON CONFLICT(id) DO UPDATE SET email=excluded.email,name=excluded.name").bind(user.id,user.email,user.name,new Date().toISOString()).run();
   return user;
+}
+
+// The beta only listens on loopback. Never trust a caller-supplied forwarding header.
+export async function checkCredentials(req: Request, database: D1Database) {
+  const now = Math.floor(Date.now()/1000);
+  const until = now - 60;
+  const bucket = 'local:failed-token';
+  const verified = await verifyFirebaseIdentity(req);
+  requestContext.getStore()!.verified = verified;
+  if (verified) return 0;
+  const [,insert,oldest] = await database.batch([
+    database.prepare('DELETE FROM beta_login_attempts WHERE account=? AND created<=?').bind(bucket,until),
+    database.prepare(
+      'INSERT INTO beta_login_attempts (account,created) SELECT ?,? WHERE (SELECT COUNT(*) FROM beta_login_attempts WHERE account=?) < 10'
+    ).bind(bucket,now,bucket),
+    database.prepare('SELECT MIN(created) AS first_failure FROM beta_login_attempts WHERE account=?').bind(bucket),
+  ]);
+  return insert.meta.changes ? 0 : Math.max(1, (oldest.results[0] as {first_failure:number}).first_failure + 60 - now);
 }

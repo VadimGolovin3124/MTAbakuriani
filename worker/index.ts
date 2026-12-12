@@ -8,6 +8,7 @@ import * as cancel from './api/bookings/cancel/route';
 import * as admin from './api/admin/route';
 import * as notifications from './api/admin/notifications/route';
 import * as assistant from './api/assistant/demo';
+import { checkCredentials } from './lib/guest-auth';
 import * as logout from './api/auth/logout';
 
 const routes: Record<string, Record<string, unknown>> = {
@@ -42,9 +43,18 @@ export default {
     }, async () => {
       try {
         const handler = routes[url.pathname]?.[req.method];
+        if (handler && req.method !== 'GET' && !sameOrigin(req)) return json({error:'forbidden'},403);
+        if (handler && req.headers.has('authorization') && url.pathname !== '/api/auth/logout') {
+          const retry = await checkCredentials(req, env.DB_EL);
+          if (retry) {
+            const response = json({error:'rate_limit',retryAfter:retry},429);
+            response.headers.set('Retry-After',String(retry));
+            return response;
+          }
+        }
         return typeof handler === 'function' ? await handler(req) : json({ error: 'not_found' }, 404);
-      } catch (cause) {
-        console.error('Local API request failed', url.pathname, cause);
+      } catch {
+        console.error('Local API request failed', Object.hasOwn(routes,url.pathname) ? url.pathname : 'unknown');
         return json({ error: 'server_error' }, 500);
       }
     });
