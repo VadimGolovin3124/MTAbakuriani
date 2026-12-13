@@ -27,7 +27,12 @@ jobs:
           enablement: true
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - run: cp dist/index.html dist/404.html
+      - run: |
+          cp dist/index.html dist/404.html
+          for route in les en/les ka/les; do
+            mkdir -p "dist/$route"
+            cp dist/index.html "dist/$route/index.html"
+          done
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: dist
