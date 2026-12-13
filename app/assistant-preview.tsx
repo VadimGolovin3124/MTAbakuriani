@@ -22,59 +22,37 @@ function answerWithCitations(message:Message) {
   links.forEach((c,i)=>{nodes.push(<span key={`text${i}`}>{renderInline(message.content.slice(at,c.end))}</span>); nodes.push(<a className="assistant-source" key={i} href={c.url} target="_blank" rel="noopener noreferrer" title={c.title}>[{i+1}]</a>); at=c.end;});
   nodes.push(<span key="tail">{renderInline(message.content.slice(at))}</span>); return nodes;
 }
-type Placement = 'right' | 'left' | 'calendar' | 'edge';
 export default function AssistantPreview({lang,winter=false,calendarHelp,modalOpen}:{
   lang:Lang; winter?:boolean; calendarHelp:HTMLDivElement|null; modalOpen:boolean;
 }) {
   const t=text[lang];
-  const [placement,setPlacement]=useState<Placement>('edge');
+  const [floating,setFloating]=useState(false);
   const [open,setOpen]=useState(false), [value,setValue]=useState(''), [messages,setMessages]=useState<Message[]>([]), [sending,setSending]=useState(false), [error,setError]=useState('');
-  const widget=useRef<HTMLDivElement>(null), launch=useRef<HTMLButtonElement>(null);
+  const launch=useRef<HTMLButtonElement>(null);
   const inlineLaunch=useRef<HTMLButtonElement>(null), close=useRef<HTMLButtonElement>(null);
   const opener=useRef<HTMLButtonElement|null>(null), body=useRef<HTMLDivElement>(null);
-  const [exitSide,setExitSide]=useState<'left'|'right'|null>(null);
-  const previousPlacement=useRef<Placement>('edge');
-  const floating=placement==='left'||placement==='right';
-  const leaving=!modalOpen && placement==='edge' && !!exitSide;
+  const [exiting,setExiting]=useState(false);
+  const wasFloating=useRef(false);
+  const leaving=!modalOpen && !floating && exiting;
   const panelOpen=open && !modalOpen;
   useLayoutEffect(()=>{
-    const previous=previousPlacement.current;
-    previousPlacement.current=placement;
-    if (modalOpen || placement!=='edge') {setExitSide(null);return}
-    if (previous!=='left' && previous!=='right') return;
-    setExitSide(previous);
-    const timer=window.setTimeout(()=>setExitSide(null),800);
+    const animateExit=wasFloating.current && !floating && !modalOpen;
+    wasFloating.current=floating;
+    setExiting(animateExit);
+    if (!animateExit) return;
+    const timer=window.setTimeout(()=>setExiting(false),800);
     return()=>window.clearTimeout(timer);
-  },[placement,modalOpen]);
+  },[floating,modalOpen]);
   useEffect(()=>{
-    const root=widget.current;
-    const button=launch.current;
-    const calendar=calendarHelp?.closest('.booking-card');
-    if (!root || !button || !calendar) return;
-    const footer=[...root.closest('main')!.querySelectorAll('footer a')];
     let frame=0;
     function measure() {
       frame=0;
-      const width=document.documentElement.clientWidth, height=window.innerHeight;
-      const inset=width<=600 ? 16 : 28;
-      const hitArea={w:button!.offsetWidth+6,h:button!.offsetHeight+10};
-      const left=inset-3, right=width-inset+3;
-      const bottom=height-inset+3, top=bottom-hitArea.h;
-      const intersects=(rect:DOMRect,x:number)=>
-        rect.top<bottom && rect.bottom>top && rect.left<x+hitArea.w && rect.right>x;
-      const nearFooter=footer.some(link=>intersects(link.getBoundingClientRect(),right-hitArea.w));
-      if (window.scrollY<=2 || window.scrollY+height>=document.documentElement.scrollHeight-2 || nearFooter) {
-        setPlacement('edge');
-        return;
-      }
-      const card=calendar!.getBoundingClientRect();
-      if (!intersects(card,right-hitArea.w)) setPlacement('right');
-      else setPlacement(intersects(card,left)?'calendar':'left');
+      const page=document.documentElement;
+      setFloating(window.scrollY>2 && window.scrollY+page.clientHeight<page.scrollHeight-2);
     }
     const schedule=()=>{if (!frame) frame=requestAnimationFrame(measure)};
     const observer=new ResizeObserver(schedule);
-    observer.observe(calendar);
-    observer.observe(button);
+    observer.observe(document.body);
     observer.observe(document.documentElement);
     window.addEventListener('scroll',schedule,{passive:true});
     window.addEventListener('resize',schedule);
@@ -85,7 +63,7 @@ export default function AssistantPreview({lang,winter=false,calendarHelp,modalOp
       window.removeEventListener('scroll',schedule);
       window.removeEventListener('resize',schedule);
     };
-  },[calendarHelp]);
+  },[]);
   useEffect(()=>{if(modalOpen)setOpen(false)},[modalOpen]);
   useEffect(()=>{if(panelOpen)close.current?.focus({preventScroll:true})},[panelOpen]);
   useEffect(()=>{if(panelOpen&&body.current)body.current.scrollTop=body.current.scrollHeight},[messages,panelOpen]);
@@ -120,7 +98,7 @@ export default function AssistantPreview({lang,winter=false,calendarHelp,modalOp
       <MessageCircle size={17} aria-hidden="true"/>{t.help}
     </button>,calendarHelp
   )}
-  <div ref={widget} className={'assistant-widget '+(widgetVisible?'is-visible':leaving?'is-leaving':'')+(placement==='left'||exitSide==='left'?' is-left':'')}
+  <div className={'assistant-widget '+(widgetVisible?'is-visible':leaving?'is-leaving':'')}
     aria-hidden={!widgetVisible} inert={!widgetVisible}
     onKeyDown={event=>{if(event.key==='Escape'&&panelOpen){event.preventDefault();event.stopPropagation();dismiss()}}}>
     {panelOpen && <section className="assistant-panel" aria-label={t.title}>

@@ -45,8 +45,6 @@
 .winter-theme .assistant-inline { color:#8c2427; }
 .assistant-inline:hover { text-decoration:underline; }
 .assistant-inline:focus-visible { outline:2px solid currentColor; outline-offset:1px; border-radius:3px; }
-.assistant-widget.is-left { right:auto; left:28px; align-items:flex-start; }
-.assistant-widget.is-left .assistant-snowburst { right:auto; left:0; }
 .assistant-widget .assistant-launch.is-parked { position:absolute; bottom:0; visibility:hidden; pointer-events:none; }
 .assistant-panel { min-height:0; }
 .assistant-body { min-height:0; overscroll-behavior:contain; }
@@ -55,7 +53,6 @@
 .assistant-close { display:grid; place-items:center; min-height:44px; min-width:44px; flex:none; }
 .assistant-mark,.assistant-compose button { flex-shrink:0; }
 @media(max-width:600px) {
-  .assistant-widget.is-left { left:16px; }
   .assistant-compose input { font-size:16px; }
 }
 @media(max-height:480px) {

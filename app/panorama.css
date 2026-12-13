@@ -321,7 +321,11 @@
   [data-house=les] .row-film .lit-les,[data-house=el] .row-film .lit-el {opacity:1;transition-delay:.2s}
   .houses-world .row-film .row-focus {display:none}
   .houses-world .world-camera {perspective:none}
-  .houses-world[data-turn] .row-dolly {animation:none}
+  /* Keep the panorama on a single flat plane while the camera banks. */
+  .houses-world .row-dolly {background:transparent;transform-origin:50% 48%}
+  @media (prefers-reduced-motion:no-preference) {
+    .houses-world[data-turn] .row-dolly {animation:touch-flight 1520ms both}
+  }
   .houses-world .row-film {will-change:transform}
   .houses-world .house-rail {backdrop-filter:none;background:#0b1b1bd9}
   .houses-world[data-turn][data-revealed=false] :is(.stay-strip,.world-info,.world-action) {opacity:.8;transform:none}
@@ -331,4 +335,13 @@
 }
 @media (max-width:780px), (orientation:portrait) {
   .houses-world .stay-strip {grid-template-columns:minmax(0,1fr);justify-content:stretch}
+}
+
+@keyframes touch-flight {
+  0%,100% {transform:translate3d(0,0,0) scale(1) rotate(0deg)}
+  41% {transform:translate3d(0,-2.4%,0) scale(.915) rotate(calc(var(--bank) * -.95deg))}
+  74% {transform:translate3d(0,-.55%,0) scale(.98) rotate(calc(var(--bank) * .18deg))}
+}
+@media (max-width:540px) and (orientation:portrait) {
+  .houses-world .world-turn-row {top:calc(env(safe-area-inset-top,0px) + 40svh)}
 }

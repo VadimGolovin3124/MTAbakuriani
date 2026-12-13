@@ -121,11 +121,11 @@ export default function HouseSelector({ lang }: { lang: Lang }) {
     const touch = matchMedia(touchScene).matches;
     const animation = element.animate(
       [{ transform: cameraPose(motion.from) }, { transform: cameraPose(motion.to) }],
-      { duration: touch ? 1080 : turnDuration, easing: 'cubic-bezier(.38,.01,.22,1)', fill: 'both' },
+      { duration: touch ? 1520 : turnDuration, easing: 'cubic-bezier(.38,.01,.22,1)', fill: 'both' },
     );
     const timer = window.setTimeout(() => {
       if (pendingTurn.current === motion) reveal(motion.to);
-    }, touch ? 410 : 810);
+    }, touch ? 640 : 810);
     void animation.finished.then(() => {
       if (pendingTurn.current === motion) settle();
     }).catch(() => {});
