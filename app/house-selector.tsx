@@ -9,11 +9,11 @@ import './complex.css';
 import './house-selector.css';
 import './panorama.css';
 
-type HouseSettings = { area: number; beds: string; maxGuests: number; nightlyPriceUsd: number };
+type HouseSettings = { area: number; beds: string; maxGuests: number; nightlyPriceGel: number };
 type CameraTurn = { from: HouseId; to: HouseId; direction: 'right' | 'left' };
 const turnDuration = 1720;
 const revealProgress = .80;
-const cameraPose = (id: HouseId) => id === 'les' ? 'translateX(-65.4%)' : 'translateX(-26.65%)';
+const cameraPose = (id: HouseId) => id === 'les' ? 'translateX(-34.6%)' : 'translateX(-57.8%)';
 
 export default function HouseSelector({ lang }: { lang: Lang }) {
   const selected = new URLSearchParams(location.search).get('house');
@@ -102,7 +102,7 @@ export default function HouseSelector({ lang }: { lang: Lang }) {
     }
     restoreArrowFocus.current = keyboard;
     if (keyboard) turnRow.current?.focus({ preventScroll: true });
-    const current: CameraTurn = { from, to: next, direction: from === 'el' ? 'right' : 'left' };
+    const current: CameraTurn = { from, to: next, direction: from === 'les' ? 'right' : 'left' };
     pendingTurn.current = current;
     setMotion(current);
   }, [reveal]);
@@ -161,7 +161,7 @@ export default function HouseSelector({ lang }: { lang: Lang }) {
       if (event.target instanceof HTMLElement && !event.target.closest('.world-turn') &&
         event.target.closest('a,button,input,select,textarea,[contenteditable]')) return;
       const facing = currentHouse.current;
-      if ((facing === 'les' && event.key === 'ArrowLeft') || (facing === 'el' && event.key === 'ArrowRight')) {
+      if ((facing === 'les' && event.key === 'ArrowRight') || (facing === 'el' && event.key === 'ArrowLeft')) {
         event.preventDefault();
         turn(true);
       }
@@ -185,7 +185,7 @@ export default function HouseSelector({ lang }: { lang: Lang }) {
         const delta=e.changedTouches[0].clientX-swipe.current.x;
         const vertical=Math.abs(e.changedTouches[0].clientY-swipe.current.y);
         swipe.current=null;
-        if(Math.abs(delta)>vertical*1.6 && (house==='les'?delta>55:delta< -55)) turn(false);
+        if(Math.abs(delta)>vertical*1.6 && (house==='les'?delta< -55:delta>55)) turn(false);
       }}
       data-turn={motion?.direction}
       data-revealed={!!motion && house === motion.to}
@@ -194,11 +194,13 @@ export default function HouseSelector({ lang }: { lang: Lang }) {
       <div className="world-camera" aria-hidden="true">
         <div className="row-dolly">
           <div className="row-film" ref={panorama} style={{transform:cameraPose(house)}}>
+            <div className="facade-view">
             <img src={import.meta.env.BASE_URL+'exteriors/row-'+(winter?'winter':'summer')+'.png'} alt="" fetchPriority="high" />
             <RowLighting winter={winter} active={motion?.to ?? house}/>
             <WorldLife winter={winter}/>
             <div className={'row-focus '+house}/>
             <div className="hearth-glow" />
+            </div>
           </div>
         </div>
       </div>
@@ -207,7 +209,7 @@ export default function HouseSelector({ lang }: { lang: Lang }) {
       <header className="world-head">
         <a className="world-brand" href={selectorPath(lang)}><Mountain size={25} strokeWidth={1.3}/><span>mta <small>BAKURIANI</small></span></a>
         <nav className="house-rail" aria-label={t.switchHouse}>
-          {(['el','les'] as const).map(id=><button key={id} type="button" aria-pressed={house===id} onClick={()=>{if(id!==house) turn(false)}}>
+          {houses.map(id=><button key={id} type="button" aria-pressed={house===id} onClick={()=>{if(id!==house) turn(false)}}>
             {id==='el'?<TreePine/>:<Trees/>}{houseNames[id][lang]}
           </button>)}
         </nav>
@@ -219,12 +221,12 @@ export default function HouseSelector({ lang }: { lang: Lang }) {
       <div className="world-turn-row" ref={turnRow} tabIndex={-1}>
         <button
           ref={turnButton}
-          className={`world-turn ${scene === 'el' ? 'turn-right' : 'turn-left'}`}
+          className={`world-turn ${scene === 'les' ? 'turn-right' : 'turn-left'}`}
           type="button" onClick={event => turn(event.detail === 0)}
           disabled={!!motion} aria-hidden={!!motion}
           aria-label={`${t.homeSelect} · ${houseNames[destination][lang]}`}
         >
-          {scene === 'el' ? <ArrowRight size={21} /> : <ArrowLeft size={21} />}
+          {scene === 'les' ? <ArrowRight size={21} /> : <ArrowLeft size={21} />}
           <span>{houseNames[destination][lang]}</span>
         </button>
       </div>
@@ -245,7 +247,7 @@ export default function HouseSelector({ lang }: { lang: Lang }) {
       <div className="world-action">
         <a className="world-choose" href={housePath(lang, house)} aria-disabled={!!motion} tabIndex={motion ? -1 : undefined}
           onClick={event => { if (pendingTurn.current) event.preventDefault(); }}>{t.choose}<ArrowUpRight size={18}/></a>
-        <span><strong>${model.nightlyPriceUsd}</strong>{t.night}</span>
+        <span><strong>{model.nightlyPriceGel} ₾</strong>{t.night}</span>
       </div>
       </div>
       <dialog ref={map} className="estate site-plan" aria-label={planLabel} onClick={e=>{if(e.target===map.current) map.current?.close()}}>
@@ -255,9 +257,9 @@ export default function HouseSelector({ lang }: { lang: Lang }) {
           <img src={import.meta.env.BASE_URL+'exteriors/complex.png'} alt={t.caption} width="1048" height="716" loading="lazy"/>
           <svg viewBox="0 0 1048 716" aria-hidden="true">
             {houses.map(id => <g key={id} className={id} data-active={house===id}>
-              <path onClick={()=>chooseOnMap(id)} d={id==='les'?'M459 406 L513 351 L651 399 L600 459 L598 584 L459 530 Z':'M382 317 L434 266 L495 282 L441 337 L441 460 L382 436 Z'}/>
-              <polyline points={id==='les'?'556,413 676,323 774,323':'422,334 330,142 241,142'}/>
-              <circle cx={id==='les'?556:422} cy={id==='les'?413:334} r="8"/>
+              <path onClick={()=>chooseOnMap(id)} d={id==='les'?'M440 338 L491 286 L548 300 L548 349 L593 377 L529 431 L529 557 L459 530 L459 412 L440 405 Z':'M529 431 L593 377 L651 399 L600 459 L598 584 L529 557 Z'}/>
+              <polyline points={id==='les'?'487,386 418,163 305,163':'565,456 810,355 902,355'}/>
+              <circle cx={id==='les'?487:565} cy={id==='les'?386:456} r="8"/>
             </g>)}
           </svg>
           {houses.map(id=><button type="button" className={'pin '+id} key={id} aria-pressed={house===id} onClick={()=>chooseOnMap(id)}>{houseNames[id][lang]}</button>)}

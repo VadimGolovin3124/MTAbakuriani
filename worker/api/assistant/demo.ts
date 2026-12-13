@@ -27,7 +27,7 @@ export async function POST(req: Request) {
     } catch {
       answer = {ru:'Проверьте даты заезда и выезда.',en:'Check the arrival and departure dates.',ka:'შეამოწმეთ შესვლისა და გასვლის თარიღები.'}[locale];
     }
-  } else if (/price|cost|цен|стоим|ფას/.test(question)) answer = `${name} · $${info.nightlyPriceUsd} ${terms.night}`;
+  } else if (/price|cost|цен|стоим|ფას/.test(question)) answer = `${name} · ${info.nightlyPriceGel} ₾ ${terms.night}`;
   else if (/beds?|sleep|кроват|спаль|საწოლ|საძილ/.test(question)) answer = info.beds || (house === 'les' ? terms.forestBeds : terms.firBeds);
   else if (/guests?|capacity|гост|человек|სტუმ|ტევად/.test(question)) answer = `${terms.capacity} · ${info.maxGuests || terms.unknown}`;
   else if (/address|адрес|მისამართ/.test(question)) answer = info.address || terms.addressPending;

@@ -8,12 +8,12 @@ const point = (x: number, y: number) => ({
 export function WorldLife({ winter, projection }: { winter: boolean; projection?: Ref<HTMLDivElement> }) {
   return (
     <div className={'world-life' + (projection ? ' in-lens' : '')} ref={projection}>
-      {[[.327,winter?.230:.251],[.665,winter?.248:.251]].map(([x,y]) => (
+      {[[.4645,winter?.232:.235],[.665,winter?.248:.251]].map(([x,y]) => (
         <div key={x} className="world-roof-smoke" {...point(x,y)}>
           {Array.from({ length: 12 }, (_, i) => <i key={i} style={{ '--puff': i } as CSSProperties} />)}
         </div>
       ))}
-      {(projection ? [[.06,.25],[.36,.26],[.68,.24]] : [[.06,.12],[.38,.16]]).map(([x,y],group) => (
+      {(projection ? [[.06,.25],[.36,.26],[.68,.24]] : [[.37,.12],[.62,.16]]).map(([x,y],group) => (
         <div className="world-flock-point" key={x} {...point(x,y)}>
           <div className="world-flock" style={{ '--flight-delay': `${-4-group*9}s` } as CSSProperties}>
             {Array.from({ length: winter ? 3 : 5 }, (_, i) => (

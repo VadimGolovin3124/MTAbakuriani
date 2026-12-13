@@ -65,8 +65,8 @@ const day = (today, offset) => new Date(Date.parse(today) + offset * 86400000).t
 test('local theme, profiles, calendar locks and outbox are correctly scoped', async () => {
   const el = await request('availability','el');
   const les = await request('availability','les');
-  assert.equal(el.body.settings.nightlyPriceUsd,150);
-  assert.equal(les.body.settings.nightlyPriceUsd,400);
+  assert.equal(el.body.settings.nightlyPriceGel,400);
+  assert.equal(les.body.settings.nightlyPriceGel,1000);
   assert.equal(les.body.settings.address,'');
   assert.equal((await request('availability','wrong')).status,404);
   assert.equal((await request('admin','el','host')).status,403);
@@ -79,10 +79,10 @@ test('local theme, profiles, calendar locks and outbox are correctly scoped', as
   const details = {start,end,guests:2,name:'Local QA',contact:'+995555010200',locale:'ru'};
   assert.equal((await request('bookings','les',guest,details)).status,503);
   assert.equal((await request('admin','les',guest)).status,403);
-  assert.equal((await admin('les',host,'settings',{maxGuests:6,calendarReady:true,nightlyPriceUsd:410,area:108,beds:'QA beds'})).status,200);
-  assert.equal((await request('availability','les')).body.settings.nightlyPriceUsd,410);
+  assert.equal((await admin('les',host,'settings',{maxGuests:6,calendarReady:true,nightlyPriceGel:410,area:108,beds:'QA beds'})).status,200);
+  assert.equal((await request('availability','les')).body.settings.nightlyPriceGel,410);
   assert.equal((await request('availability','les')).body.settings.area,108);
-  assert.equal((await request('availability','el')).body.settings.nightlyPriceUsd,150);
+  assert.equal((await request('availability','el')).body.settings.nightlyPriceGel,400);
   assert.equal((await admin('les',host,'theme',{winterTheme:false})).status,200);
   assert.equal((await request('availability','el')).body.settings.winterTheme,false);
   assert.equal((await request('availability','les')).body.settings.winterTheme,false);

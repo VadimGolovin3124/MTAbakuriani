@@ -10,8 +10,8 @@ export const houseNames = {
 };
 
 export const houseDefaults = {
-  les: { name: 'Лес', nightlyPriceUsd: 400, area: 105, maxGuests: 0, beds: '', contact: '', address: '', calendarReady: true },
-  el: { name: 'Ель', nightlyPriceUsd: 150, area: 55, maxGuests: 5, beds: '', contact: '+972 54-792-7001',
+  les: { name: 'Лес', nightlyPriceGel: 1000, area: 105, maxGuests: 0, beds: '', contact: '', address: '', calendarReady: true },
+  el: { name: 'Ель', nightlyPriceGel: 400, area: 55, maxGuests: 5, beds: '', contact: '+972 54-792-7001',
     address: 'Raymond (Guram) Gogoladze Street 42, Bakuriani, Georgia', calendarReady: true },
 };
 
@@ -21,7 +21,7 @@ export const houseWords = {
     caption: 'Проектная визуализация комплекса. Фактический вид может отличаться.' , area: 'Площадь', beds: 'Спальные места', capacity: 'Вместимость',
     unknown: 'Уточняется', estimate: 'По чертежу', night: 'за ночь', forest: 'Две объединённые секции с единой террасой', fir: 'Одна двухэтажная секция',
     forestIntro: 'Общая гостиная и кухня на первом этаже. Планировка и спальные места уточняются.',
-    neighbours: 'Оба варианта находятся в одном комплексе таунхаусов. У секций общие стены с соседними домами.',
+    neighbours: 'Если смотреть на фасад, «Лес» слева, а «Ель» сразу справа. У домов общая стена.',
     forestFeatures: ['Два этажа', 'Спальные места уточняются', 'Кухня'],
     forestBeds: 'Четыре спальные зоны по проекту. Кровати уточняются.',
     firBeds: 'Двуспальная, две односпальные и раскладной диван',
@@ -36,7 +36,7 @@ export const houseWords = {
     caption: 'Project rendering. The actual complex may look different.', area: 'Floor area', beds: 'Sleeping arrangements', capacity: 'Capacity',
     unknown: 'To be confirmed', estimate: 'Plan estimate', night: 'per night', forest: 'Two joined sections with one continuous terrace', fir: 'One two-storey section',
     forestIntro: 'A shared living room and kitchen downstairs. The layout and sleeping arrangements are being confirmed.',
-    neighbours: 'Both homes are in the same townhouse complex and share walls with neighbouring homes.',
+    neighbours: 'Facing the building, Forest is on the left and Fir immediately to its right. The two homes share a wall.',
     forestFeatures: ['Two floors', 'Beds to be confirmed', 'Kitchen'],
     forestBeds: 'Four sleeping areas in the plans. Beds to be confirmed.',
     firBeds: 'One double, two singles and a sofa bed',
@@ -51,7 +51,7 @@ export const houseWords = {
     caption: 'კომპლექსის ვიზუალიზაცია. რეალური იერსახე შესაძლოა განსხვავდებოდეს.', area: 'ფართობი', beds: 'საძილე ადგილები', capacity: 'ტევადობა',
     unknown: 'დასაზუსტებელია', estimate: 'ნახაზის მიხედვით', night: 'ღამეში', forest: 'ორი გაერთიანებული სექცია ერთი ტერასით', fir: 'ერთი ორსართულიანი სექცია',
     forestIntro: 'პირველ სართულზე საერთო მისაღები და სამზარეულოა. გეგმარება და საძილე ადგილები დასაზუსტებელია.',
-    neighbours: 'ორივე სახლი ერთ კომპლექსშია და მეზობელ სახლებთან საერთო კედლები აქვს.',
+    neighbours: 'ფასადის მხრიდან „ტყე“ მარცხნივაა, „ნაძვი“ კი მის მარჯვნივ. სახლებს საერთო კედელი აქვთ.',
     forestFeatures: ['ორი სართული', 'საძილე ადგილები დასაზუსტებელია', 'სამზარეულო'],
     forestBeds: 'პროექტით ოთხი საძილე ზონაა. საწოლები დასაზუსტებელია.',
     firBeds: 'ერთი ორადგილიანი, ორი ერთადგილიანი და გასაშლელი დივანი',

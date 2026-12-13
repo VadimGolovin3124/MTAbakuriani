@@ -13,6 +13,8 @@ export async function settings() {
   ]);
   const defaults = houseDefaults[house];
   const saved = (row ? JSON.parse(row) : {}) as Partial<typeof defaults>;
+  // Discard historical USD rates instead of treating them as GEL.
+  Reflect.deleteProperty(saved, "nightlyPriceUsd");
   return { ...defaults, ...saved, winterTheme: theme === null ? true : theme === 'true' };
 }
 export async function admin() {

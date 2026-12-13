@@ -69,7 +69,7 @@ type Availability = {
     address: string;
     beds: string;
     maxGuests: number;
-    nightlyPriceUsd: number;
+    nightlyPriceGel: number;
     winterTheme?: boolean;
     calendarReady: boolean;
   };
@@ -326,7 +326,7 @@ export default function Stay({ house }: { house: HouseId }) {
     t.errors[message as keyof typeof t.errors] || t.errors.server_error;
   const turn = (n: number) => setPhoto((x) => (x + n + photos.length) % photos.length);
   const winter = winterBeta && (data?.settings.winterTheme ?? cachedTheme());
-  const displayPrice = data?.settings.nightlyPriceUsd ?? houseDefaults[house].nightlyPriceUsd;
+  const displayPrice = data?.settings.nightlyPriceGel ?? houseDefaults[house].nightlyPriceGel;
   const displayGuests = data?.settings.maxGuests ?? houseDefaults[house].maxGuests;
   const home = houseWords[lang];
   const houseName = houseNames[house][lang];
@@ -403,13 +403,13 @@ export default function Stay({ house }: { house: HouseId }) {
         <div ref={hero} className="hero-img row-frame">
           
           <img
-            style={isForest ? { objectPosition: '66% center' } : undefined}
+            style={isForest ? { scale:'-1 1', objectPosition: '66% center' } : undefined}
             className="row-cover"
             src={isForest ? import.meta.env.BASE_URL+'exteriors/row-'+(winter?'winter':'summer')+'.png' : '/images/kitchen.webp'}
             alt={isForest ? home.caption : t.photoDesc[0]}
             fetchPriority="high"
           />
-        {isForest && <RowLighting winter={winter} align={66}/>}
+        {isForest && <div style={{position:"absolute",inset:0,scale:"-1 1"}}><RowLighting winter={winter} align={66}/></div>}
         </div>
         <div className="hero-shade" />
         <div className="hero-content">
@@ -428,7 +428,7 @@ export default function Stay({ house }: { house: HouseId }) {
         </div>
         {winter && <aside className="winter-quick-book" aria-label={w.stay}>
           <div className="winter-book-top"><span><Sparkles size={16}/>{w.stay}</span><span className="winter-badge">{w.season}</span></div>
-          <div className="winter-book-price"><strong>${displayPrice}</strong><span>{w.from}</span></div>
+          <div className="winter-book-price"><strong>{displayPrice} ₾</strong><span>{w.from}</span></div>
           <div className="winter-book-meta"><UserRound size={17}/>{capacity}</div>
           <small>{w.summary}</small>
         </aside>}
@@ -467,7 +467,7 @@ export default function Stay({ house }: { house: HouseId }) {
               <strong>{t.capacityTitle}</strong><br />
               {displayGuests ? capacity : home.unknown}
             </p>
-            {data && (data.settings.nightlyPriceUsd ?? 0) > 0 && <p><strong>{t.nightlyPrice}</strong><br />${data.settings.nightlyPriceUsd}</p>}
+            {displayPrice > 0 && <p><strong>{t.nightlyPrice}</strong><br />{displayPrice} ₾</p>}
             <div className="feature-row">
               {[Leaf, BedDouble, Sun].map((Icon, i) => (
                 <div key={i}>
@@ -713,7 +713,7 @@ export default function Stay({ house }: { house: HouseId }) {
                 {(!ready || !data?.settings.maxGuests) && <p className="calendar-notice">{ready ? home.guestNotice : t.notReady}</p>}
               </>
             )}
-            {data && data.settings.nightlyPriceUsd > 0 && <div className="price-summary"><strong>${data.settings.nightlyPriceUsd}</strong> <span>{({ru:'за ночь',en:'per night',ka:'ღამეში'})[lang]}</span>{nights > 0 && <p>{nights} × ${data.settings.nightlyPriceUsd} = <strong>${nights * data.settings.nightlyPriceUsd}</strong> · {({ru:'предварительно',en:'estimated total',ka:'სავარაუდო ჯამი'})[lang]}</p>}</div>}
+            {displayPrice > 0 && <div className="price-summary"><strong>{displayPrice} ₾</strong> <span>{({ru:'за ночь',en:'per night',ka:'ღამეში'})[lang]}</span>{nights > 0 && <p>{nights} × {displayPrice} ₾ = <strong>{nights * displayPrice} ₾</strong> · {({ru:'предварительно',en:'estimated total',ka:'სავარაუდო ჯამი'})[lang]}</p>}</div>}
             <div className="booking-summary">
               <div>
                 <label htmlFor="guest-select">{t.guests}</label>
@@ -782,8 +782,8 @@ export default function Stay({ house }: { house: HouseId }) {
       <section className="location-section section reveal" id="location">
         <div className="location-image">
           <div className="row-frame">
-          <img style={isForest ? { objectPosition: '70% center' } : undefined} src={isForest ? import.meta.env.BASE_URL+'exteriors/row-'+(winter?'winter':'summer')+'.png' : '/images/desk.webp'} loading="lazy" alt={isForest ? home.caption : t.photoNames[4]} />
-          {isForest && <div style={{position:"absolute", inset:0, containerType:"size"}}><RowLighting winter={winter} align={70}/></div>}
+          <img style={isForest ? { scale:'-1 1', objectPosition: '70% center' } : undefined} src={isForest ? import.meta.env.BASE_URL+'exteriors/row-'+(winter?'winter':'summer')+'.png' : '/images/desk.webp'} loading="lazy" alt={isForest ? home.caption : t.photoNames[4]} />
+          {isForest && <div style={{position:"absolute", inset:0, scale:"-1 1", containerType:"size"}}><RowLighting winter={winter} align={70}/></div>}
           </div>
           <span>
             <MapPin size={16} />

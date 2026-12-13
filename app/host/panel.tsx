@@ -255,7 +255,7 @@ type Data = {
     contact: string;
     address: string;
     maxGuests: number;
-    nightlyPriceUsd: number;
+    nightlyPriceGel: number;
     area: number;
     beds: string;
     winterTheme: boolean;
@@ -613,8 +613,8 @@ export default function Host({ email }: { email: string }) {
                   />
                 </label>
                 <label>
-                  {({ru:'Цена за ночь (USD)',en:'Price per night (USD)',ka:'ფასი ღამეში (USD)'})[lang]}
-                  <input type="number" name="nightlyPriceUsd" min={1} max={100000} step={1} defaultValue={data.settings.nightlyPriceUsd} required />
+                  {({ru:'Цена за ночь (GEL)',en:'Price per night (GEL)',ka:'ფასი ღამეში (GEL)'})[lang]}
+                  <input type="number" name="nightlyPriceGel" min={1} max={100000} step={1} defaultValue={data.settings.nightlyPriceGel} required />
                 </label>
                 <label>
                   {houseWords[lang].area} (m²)

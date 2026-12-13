@@ -52,7 +52,7 @@ function setLink(rel: string, href: string, hreflang?: string) {
   element.href = href;
 }
 
-export function updateSeoMetadata(lang: Lang, _nightlyPriceUsd?: number) {
+export function updateSeoMetadata(lang: Lang, _nightlyPriceGel?: number) {
   const copy = seoCopy[lang];
   const title = copy.title;
   const description = copy.description;

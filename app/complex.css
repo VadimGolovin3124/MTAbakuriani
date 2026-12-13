@@ -12,8 +12,8 @@
 .estate button{border:1px solid #fff4;color:inherit;border-radius:44px;padding:10px 20px;cursor:pointer;font-weight:600;transition:background .25s,color .25s}
 .estate button:before{content:'';width:9px;height:9px;border-radius:50%;background:var(--tone)}
 .estate .pin{position:absolute;transform:translate(-50%,-50%);background:#10241ff5;border-color:var(--tone);box-shadow:0 4px 16px #0005;font-size:clamp(14px,1.3vw,21px)}
-.estate .pin.el{left:23%;top:19.83%}
-.estate .pin.les{left:74%;top:45.1%}
+.estate .pin.el{left:86%;top:49.58%}
+.estate .pin.les{left:29.1%;top:22.77%}
 .estate button[aria-pressed=true]{background:var(--tone);color:#10241f}
 .estate button[aria-pressed=true]:before{background:var(--ink)}
 .estate button:hover{border-color:white}
@@ -31,7 +31,7 @@ dialog.site-plan::backdrop{background:#09130fd9;backdrop-filter:blur(8px)}
 .row-film img{display:block;width:100%;height:100%}
 .row-focus{position:absolute;top:39.6%;height:47%;border-top:2px solid #ffe3a8;box-shadow:0 0 0 300vw #06151038;transition:opacity .38s;pointer-events:none}
 .row-focus.les{left:49.9%;width:31.1%}
-.row-focus.el{left:18.8%;width:15.7%;top:38.8%}
+.row-focus.el{left:34.5%;width:15.4%;top:39.5%}
 .row-focus span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#ffe3a8;color:#1c2b24;font:600 14px Arial;padding:6px 17px;border-radius:12px 12px 0 0}
 .houses-world[data-turn] .row-focus{opacity:0;transition-duration:.12s}
 .houses-world[data-turn] .row-dolly{animation:dolly 1650ms cubic-bezier(.42,.05,.49,.98)}

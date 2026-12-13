@@ -42,14 +42,14 @@ export async function POST(req: Request) {
     }
     if (p.action === 'settings') {
       const previous=await settings();
-      const price=p.nightlyPriceUsd===undefined?previous.nightlyPriceUsd:Number(p.nightlyPriceUsd);
+      const price=p.nightlyPriceGel===undefined?previous.nightlyPriceGel:Number(p.nightlyPriceGel);
       if (!Number.isInteger(price) || price < 1 || price > 100000) throw new Error('invalid_details');
       const s = {
         name: clean(p.name, 80) || 'Mta · Bakuriani',
         contact: clean(p.contact, 160),
         address: clean(p.address, 240),
         maxGuests: Number(p.maxGuests),
-        nightlyPriceUsd: price,
+        nightlyPriceGel: price,
         area: p.area === undefined ? previous.area : Number(p.area),
         beds: clean(p.beds, 200),
         calendarReady: p.calendarReady === true,

@@ -14,10 +14,10 @@ export function RowLighting({ winter, align = 50, active = "les" }: { active?: "
       <defs>
         <mask id={id+'-bays'} maskUnits="userSpaceOnUse" x="0" y="0" width="2172" height="724" fill="white">
           <path d="M83 285 H408 V507 L346 521 V599 H100 V502 L83 505 Z
-                   M750 285 H1084 V600 H768 V502 L750 509 Z
-                   M1763 295 H2090 V506 L2075 503 V601 H1831 V519 L1763 504 Z"/>
+                   M1763 295 H2090 V506 L2075 503 V601 H1831 V519 L1763 504 Z
+                   M408 285 H750 V509 L720 520 V600 H431 V502 L408 507 Z"/>
           <path className="bay-shade" opacity={active === 'el' ? 0 : 1}
-            d="M408 285 H750 V509 L720 520 V600 H431 V502 L408 507 Z"/>
+            d="M750 285 H1084 V600 H768 V502 L750 509 Z"/>
           <path className="bay-shade" opacity={active === 'les' ? 0 : 1}
             d="M1084 295 H1763 V504 L1831 519 V626 H1084 Z"/>
         </mask>

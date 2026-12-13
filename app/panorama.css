@@ -42,8 +42,8 @@
 .house-rail button{min-height:39px;width:108px;font-size:15px;transition:color .5s}
 .house-rail svg{width:19px;stroke-width:1.5}
 .house-rail:before{content:'';position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);background:var(--world-accent);border-radius:40px;z-index:-1;transition:transform .65s cubic-bezier(.2,.68,.25,1)}
-[data-house=les] .house-rail:before{transform:translateX(100%)}
-[data-house=les] .house-rail button:last-child,[data-house=el] .house-rail button:first-child{color:#12251d}
+[data-house=el] .house-rail:before{transform:translateX(100%)}
+[data-house=el] .house-rail button:last-child,[data-house=les] .house-rail button:first-child{color:#12251d}
 .houses-world .world-turn-row{align-items:center;min-height:25svh;padding-top:12svh}
 .houses-world .world-turn{font:italic 27px Georgia,serif;gap:14px;padding:0;filter:drop-shadow(0 1px 6px #000)}
 .houses-world .world-turn svg{width:34px;height:34px;stroke-width:1.35}
@@ -127,7 +127,7 @@
     left:60%;
     top:calc(36cqh - min(28.5cqw,40.33cqh));
     mask-image:linear-gradient(transparent,black 5%,black 86%,transparent 100%),
-      linear-gradient(90deg,transparent,black 10%,black 91%,transparent);
+      linear-gradient(90deg,transparent,black 10%,black 96%,transparent);
     mask-composite:intersect;
   }
   .houses-world .row-film .row-focus {display:none}
@@ -314,3 +314,7 @@
     top:calc(env(safe-area-inset-top,0px) + 30svh);
   }
 }
+
+/* From the garden, the double terrace sits left of the single bay.
+   Keep the camera and controls outside the facade coordinate system. */
+.facade-view {position:absolute;inset:0;transform:scaleX(-1)}
