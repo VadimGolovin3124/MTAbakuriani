@@ -267,3 +267,25 @@
   .winter-theme .winter-quick-book { padding:20px; }
   .winter-theme .booking-card { padding:20px; }
 }
+
+/* Keep the same photo arrangement outside the winter theme. */
+main:not(.winter-theme) .intro-grid:has(.winter-intro-photos) {
+  grid-template-columns:minmax(0,.87fr) minmax(0,1.13fr);
+  align-items:start;
+  gap:20px clamp(28px,4vw,70px);
+}
+.intro-grid .winter-intro-photos {min-width:0}
+.intro-grid .winter-intro-photos img {display:block}
+.intro-grid .winter-intro-photos figcaption {overflow-wrap:anywhere}
+@media (min-width:761px) {
+  main:not(.winter-theme) .intro-grid:has(.winter-intro-photos)>div:last-child {grid-column:1;grid-row:2}
+}
+@media (max-width:760px) {
+  main:not(.winter-theme) .intro-grid:has(.winter-intro-photos) {grid-template-columns:minmax(0,1fr)}
+  .gallery-dots:has(button:nth-child(15)) {flex-wrap:wrap;padding-inline:8px;gap:0}
+  .gallery-dots:has(button:nth-child(15)) button {width:clamp(19px,6vw,28px)}
+  .gallery-dots:has(button:nth-child(15)) button:after {left:50%;transform:translateX(-50%)}
+}
+@media (min-width:761px) {
+  main .intro-grid .winter-intro-photos {max-height:clamp(470px,60vw,780px)}
+}

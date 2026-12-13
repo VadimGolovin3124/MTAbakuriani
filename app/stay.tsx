@@ -67,6 +67,7 @@ const forestGallery = {
     ['Ванная в серых тонах','Овальное зеркало с подсветкой'], ['Ванная с цветами','Фигурное зеркало и настенные светильники'],
     ['Терраса','Выход из дома под балконом'], ['Зимнее утро','Вид через стеклянную дверь'],
     ['Стол у окна','Вид на террасу и соседний дом'], ['Вечер в гостиной','Огонь в камине'],
+    ["Детская","Двухъярусная кровать и игровой уголок"], ["Детали спальни","Постель в тёплых тонах"], ["Ванная","Окно с рулонной шторой"],
   ],
   en: [
     ['Living room','Sofa beside the illuminated stairs'], ['Kitchen and dining area','Dining table facing the kitchen'],
@@ -75,6 +76,7 @@ const forestGallery = {
     ['Grey bathroom','Backlit oval mirror'], ['Floral bathroom','Curved mirror and wall lights'],
     ['Terrace','Doorway beneath the balcony'], ['Winter morning','Looking through the glass door'],
     ['Window table','View of the terrace and neighbouring house'], ['Evening indoors','A fire in the living room'],
+    ["Children’s room","Bunk bed and play corner"], ["Bedroom details","Warm neutral bedding"], ["Bathroom","Window with a roller blind"],
   ],
   ka: [
     ['მისაღები ოთახი','დივანი განათებულ კიბესთან'], ['სამზარეულო და სასადილო','სასადილო მაგიდა სამზარეულოს წინ'],
@@ -83,6 +85,7 @@ const forestGallery = {
     ['ნაცრისფერი სააბაზანო','ოვალური სარკე განათებით'], ['სააბაზანო ყვავილების ორნამენტით','ფიგურული სარკე და კედლის სანათები'],
     ['ტერასა','გასასვლელი აივნის ქვეშ'], ['ზამთრის დილა','ხედი მინის კარიდან'],
     ['მაგიდა ფანჯარასთან','ხედი ტერასასა და მეზობელ სახლზე'], ['საღამო მისაღებში','ცეცხლი ბუხარში'],
+    ["საბავშვო ოთახი","ორსართულიანი საწოლი და სათამაშო კუთხე"], ["საძინებლის დეტალები","თბილი ფერის თეთრეული"], ["სააბაზანო","ფანჯარა რულონური ფარდით"],
   ],
 };
 const forestPhotos = forestGallery.ru.map((_, i) => 'forest/' + (i + 1));
@@ -437,7 +440,7 @@ export default function Stay({ house }: { house: HouseId }) {
           <img
             style={isForest ? { scale:'-1 1', objectPosition: '66% center' } : undefined}
             className="row-cover"
-            src={isForest ? import.meta.env.BASE_URL+'exteriors/row-'+(winter?'winter':'summer')+'.png' : '/images/kitchen.webp'}
+            src={isForest ? import.meta.env.BASE_URL+'exteriors/row-'+(winter?'winter':'summer')+'.png' : photoUrl('kitchen')}
             alt={isForest ? home.caption : t.photoDesc[0]}
             fetchPriority="high"
           />
@@ -478,21 +481,24 @@ export default function Stay({ house }: { house: HouseId }) {
       <section className="intro section reveal" id="space">
         <div className="eyebrow">{t.meaning}</div>
         <div className="intro-grid">
-          {winter && !isForest && <div className="winter-intro-photos">
-            <figure className="winter-feature-photo"><img src="/images/bedroom.webp" loading="lazy" alt={t.photoNames[2]}/><figcaption>{t.photoNames[2]}</figcaption></figure>
-            <figure><img src="/images/lounge.webp" loading="lazy" alt={t.photoNames[1]}/><figcaption>{t.photoNames[1]}</figcaption></figure>
-            <figure><img src="/images/bunk.webp" loading="lazy" alt={t.photoNames[3]}/><figcaption>{t.photoNames[3]}</figcaption></figure>
-          </div>}
-          <div className={winter && !isForest ? 'winter-intro-copy' : 'intro-title'}>
+          <div className="winter-intro-photos">
+            {(isForest ? [12, 13, 14] : [2, 1, 3]).map((index, position) => (
+              <figure key={photos[index]} className={position === 0 ? 'winter-feature-photo' : undefined}>
+                <img src={photoUrl(photos[index])} loading="lazy" alt={descriptions[index]} />
+                <figcaption>{names[index]}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <div className="winter-intro-copy">
           <h2>
             {isForest ? houseName : t.intro1}
             <br />
             <em>{isForest ? home.forest : t.intro2}</em>
           </h2>
-          {winter && !isForest && <><h3 className="rental-heading">{t.rentalHeading}</h3><p>{t.intro}</p></>}
+          {isForest ? <p>{home.forestIntro}</p> : <><h3 className="rental-heading">{t.rentalHeading}</h3><p>{t.intro}</p></>}
           </div>
           <div>
-            {isForest ? <p>{home.forestIntro}</p> : !winter && <><h3 className="rental-heading">{t.rentalHeading}</h3><p>{t.intro}</p></>}
+
             {winter && <div className="winter-fact-head"><BedDouble size={22}/><span>{w.facts}</span></div>}
             <p><strong>{t.sleepingTitle}</strong><br />{beds}</p>
             <p>
@@ -808,7 +814,7 @@ export default function Stay({ house }: { house: HouseId }) {
       <section className="location-section section reveal" id="location">
         <div className="location-image">
           <div className="row-frame">
-          <img style={isForest ? { scale:'-1 1', objectPosition: '70% center' } : undefined} src={isForest ? import.meta.env.BASE_URL+'exteriors/row-'+(winter?'winter':'summer')+'.png' : '/images/desk.webp'} loading="lazy" alt={isForest ? home.caption : t.photoNames[4]} />
+          <img style={isForest ? { scale:'-1 1', objectPosition: '70% center' } : undefined} src={isForest ? import.meta.env.BASE_URL+'exteriors/row-'+(winter?'winter':'summer')+'.png' : photoUrl('desk')} loading="lazy" alt={isForest ? home.caption : t.photoNames[4]} />
           {isForest && <div style={{position:"absolute", inset:0, scale:"-1 1", containerType:"size"}}><RowLighting winter={winter} align={70}/></div>}
           </div>
           <span>
