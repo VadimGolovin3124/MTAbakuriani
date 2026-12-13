@@ -13,6 +13,7 @@ import {
   ArrowDown,
   ArrowLeft,
   ArrowRight,
+  Car,
   Leaf,
   BedDouble,
   Sun,
@@ -500,7 +501,7 @@ export default function Stay({ house }: { house: HouseId }) {
             </p>
             {displayPrice > 0 && <p><strong>{t.nightlyPrice}</strong><br />{displayPrice} ₾</p>}
             <div className="feature-row">
-              {[Leaf, BedDouble, Sun].map((Icon, i) => (
+              {(isForest ? [Leaf, Car, Sun] : [Leaf, BedDouble, Sun]).map((Icon, i) => (
                 <div key={i}>
                   <Icon size={23} strokeWidth={1.2} />
                   <span>{isForest ? home.forestFeatures[i] : t.details[i]}</span>
@@ -745,14 +746,14 @@ export default function Stay({ house }: { house: HouseId }) {
                 <Select
                   value={guests}
                   onValueChange={(v) => v && setGuests(v)}
-                  disabled={!ready || !displayGuests}
+                  disabled={!displayGuests || (!isForest && !ready)}
                 >
                   <SelectTrigger id="guest-select" className="guest-select">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {Array.from(
-                      { length: Math.max(1, data?.settings.maxGuests || 1) },
+                      { length: Math.max(1, displayGuests) },
                       (_, i) => (
                         <SelectItem key={i} value={String(i + 1)}>
                           {String(i + 1)}

@@ -77,7 +77,8 @@ test('local theme, profiles, calendar locks and outbox are correctly scoped', as
   const {host,guest,guest2} = tokens;
   const start = day(el.body.today,13), end = day(el.body.today,15);
   const details = {start,end,guests:2,name:'Local QA',contact:'+995555010200',locale:'ru'};
-  assert.equal((await request('bookings','les',guest,details)).status,503);
+  assert.equal(les.body.settings.maxGuests,8);
+  assert.equal((await request('bookings','les',guest,{...details,guests:9})).status,400);
   assert.equal((await request('admin','les',guest)).status,403);
   assert.equal((await admin('les',host,'settings',{maxGuests:6,calendarReady:true,nightlyPriceGel:410,area:108,beds:'QA beds'})).status,200);
   assert.equal((await request('availability','les')).body.settings.nightlyPriceGel,410);
