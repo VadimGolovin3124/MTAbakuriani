@@ -264,7 +264,7 @@ export default function HouseSelector({ lang }: { lang: Lang }) {
       </dialog>
       <footer className="world-foot">
         <span>{t.caption}</span>
-        <a href={`${import.meta.env.BASE_URL}host?house=${house}&lang=${lang}`}>{({ ru: 'Для хозяйки', en: 'Host panel', ka: 'მასპინძლისთვის' })[lang]}</a>
+        <a href={`${import.meta.env.BASE_URL}host/?house=${house}&lang=${lang}`}>{({ ru: 'Для хозяйки', en: 'Host panel', ka: 'მასპინძლისთვის' })[lang]}</a>
       </footer>
     </main>
   );

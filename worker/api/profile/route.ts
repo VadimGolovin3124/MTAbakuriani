@@ -1,21 +1,26 @@
 import { guest, googleReady } from '@worker/lib/guest-auth';
-import { db, json, error, sameOrigin, payload, clean, admin } from '@worker/lib/server';
+import { requestContext } from '@worker/lib/context';
+import { themeDb, json, error, sameOrigin, payload, clean, admin } from '@worker/lib/server';
 import { normalizePhone } from '@worker/lib/whatsapp';
 export const dynamic = 'force-dynamic';
 export async function GET() {
   try {
     const u = await guest();
     if (!u) return json({ user: null, googleReady: googleReady() });
-    const b = await db()
+    const stores = requestContext.getStore()!.databases;
+    const bookings = (await Promise.all(Object.entries(stores).map(async ([house, store]) => {
+      const b = await store
       .prepare(
-        'SELECT id,start,end,name,contact,guests,note,locale,status,created FROM bookings WHERE guest_id=? ORDER BY created DESC LIMIT 100',
+        'SELECT id,start,end,name,contact,guests,note,locale,status,created,nightly_gel,nights_count,total_gel FROM bookings WHERE guest_id=? ORDER BY created DESC LIMIT 100',
       )
       .bind(u.id)
-      .all();
+      .all<{created:string}>();
+      return b.results.map(row => ({...row,house}));
+    }))).flat().sort((a,b)=>b.created.localeCompare(a.created));
     return json({
       user: u,
       isAdmin: Boolean(await admin()),
-      bookings: b.results,
+      bookings,
       googleReady: googleReady(),
     });
   } catch (e) {
@@ -30,7 +35,7 @@ export async function POST(req: Request) {
     const p = await payload(req);
     const phone = normalizePhone(clean(p.phone, 50));
     if (!phone) throw Error('invalid_details');
-    await db()
+    await themeDb()
       .prepare('UPDATE guests SET phone=? WHERE id=?')
       .bind('+' + phone, u.id)
       .run();

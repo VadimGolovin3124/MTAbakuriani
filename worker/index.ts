@@ -22,7 +22,7 @@ const routes: Record<string, Record<string, unknown>> = {
   '/api/assistant': assistant,
 };
 
-type BetaEnvironment = { DB_EL: D1Database; DB_LES: D1Database; FIREBASE_PROJECT_ID?: string; OWNER_UID?: string };
+type BetaEnvironment = { DB_EL: D1Database; DB_LES: D1Database; FIREBASE_PROJECT_ID?: string; OWNER_UID?: string; TELEGRAM_BOT_TOKEN?: string; TELEGRAM_CHAT_ID?: string };
 
 export default {
   async fetch(req: Request, env: BetaEnvironment): Promise<Response> {
@@ -39,6 +39,8 @@ export default {
       ownerUid: env.OWNER_UID,
       house,
       database: house === 'les' ? env.DB_LES : env.DB_EL,
+      databases: { el:env.DB_EL, les:env.DB_LES },
+      telegram: env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID ? {token:env.TELEGRAM_BOT_TOKEN,chat:env.TELEGRAM_CHAT_ID} : undefined,
       commonDatabase: env.DB_EL,
     }, async () => {
       try {

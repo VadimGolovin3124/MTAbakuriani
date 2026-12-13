@@ -28,7 +28,7 @@ jobs:
       - run: node scripts/check-pages.mjs
       - run: |
           cp dist/index.html dist/404.html
-          for route in les en/les ka/les; do
+          for route in en ka el les en/el en/les ka/el ka/les host profile privacy en/host en/profile en/privacy ka/host ka/profile ka/privacy; do
             mkdir -p "dist/$route"
             cp dist/index.html "dist/$route/index.html"
           done

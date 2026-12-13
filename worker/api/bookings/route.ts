@@ -2,7 +2,7 @@ import { normalizePhone } from '@worker/lib/whatsapp';
 import { guest } from '@worker/lib/guest-auth';
 import { notificationStatements, flushNotifications } from '@worker/lib/local-outbox';
 import {
-  db,
+  db, themeDb,
   settings,
   json,
   error,
@@ -16,7 +16,13 @@ export async function POST(req: Request) {
   try {
     const user = await guest();
     if (!user) return json({ error: 'sign_in_required' }, 401);
-    const p = await payload(req),
+    const p = await payload(req);
+    const key = p.requestKey;
+    if (typeof key !== 'string' || !/^[a-zA-Z0-9_-]{16,80}$/.test(key)) throw Error('invalid_details');
+    const replay = () => db().prepare('SELECT id,status,total_gel FROM bookings WHERE guest_id=? AND request_key=?').bind(user.id,key).first();
+    const existing = key && await replay();
+    if (existing) return json(existing);
+    const
       s = await settings();
     if (!s.calendarReady || !Number.isInteger(s.maxGuests) || s.maxGuests < 1) throw new Error('not_ready');
     const dates = stayNights(p.start, p.end),
@@ -44,7 +50,7 @@ export async function POST(req: Request) {
       created = new Date().toISOString();
     const insert = db()
       .prepare(
-        "INSERT INTO bookings (id,start,end,name,contact,guests,note,locale,status,created,source,guest_id) SELECT ?,?,?,?,?,?,?,?,'pending',?,?,? WHERE NOT EXISTS (SELECT 1 FROM nights WHERE date>=? AND date<?)",
+        "INSERT OR IGNORE INTO bookings (id,start,end,name,contact,guests,note,locale,status,created,source,guest_id,request_key,nightly_gel,nights_count,total_gel) SELECT ?,?,?,?,?,?,?,?,'pending',?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM nights WHERE date>=? AND date<?)",
       )
       .bind(
         id,
@@ -57,21 +63,24 @@ export async function POST(req: Request) {
         ['ru', 'en', 'ka'].includes(p.locale) ? p.locale : 'ru',
         created,
         'local-beta',
-        user.id,
+        user.id, key, s.nightlyPriceGel, dates.length, dates.length*s.nightlyPriceGel,
         dates[0],
         p.end,
       );
     const results = await db().batch([
       insert,
       ...notificationStatements(id, 'pending'),
-      db()
-        .prepare('UPDATE guests SET phone=? WHERE id=? AND EXISTS (SELECT 1 FROM bookings WHERE id=?)')
-        .bind('+' + normalizePhone(contact), user.id, id),
+
     ]);
     const result = results[0];
-    if (!result.meta.changes) throw new Error('unavailable');
+    if (!result.meta.changes) {
+      const duplicate = key && await replay();
+      if (duplicate) return json(duplicate);
+      throw new Error('unavailable');
+    }
+    await themeDb().prepare('UPDATE guests SET phone=? WHERE id=?').bind('+'+normalizePhone(contact),user.id).run();
     await flushNotifications().catch(() => {});
-    return json({ id, status: 'pending' }, 201);
+    return json({ id, status: 'pending', total_gel:dates.length*s.nightlyPriceGel }, 201);
   } catch (e) {
     return error(e);
   }

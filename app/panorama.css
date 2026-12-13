@@ -209,6 +209,36 @@
   .houses-world .world-camera .row-film {--panorama-width:clamp(202cqw,270cqh,260cqw)}
 }
 
+/* Keep the chooser on one screen on landscape phones and tablets. */
+@media (max-width:1050px) and (max-height:610px) and (orientation:landscape) and (pointer:coarse) {
+  html.house-picker .houses-world {
+    min-height:100svh;
+    grid-template-rows:auto minmax(0,1fr) auto auto;
+    row-gap:4px;
+    padding-block:calc(6px + env(safe-area-inset-top,0px)) calc(6px + env(safe-area-inset-bottom,0px));
+  }
+  .houses-world .world-turn-row {top:31svh;min-height:0}
+  .houses-world .world-title p {display:none}
+  .houses-world .world-title h1 {font-size:clamp(42px,9svh,54px);margin:0 0 3px}
+  .houses-world .world-title>span {font-size:clamp(16px,4svh,20px);line-height:1.08}
+  .stay-strip {display:flex;align-items:center;gap:12px;padding:5px 0}
+  .stay-strip .world-facts {
+    flex:1;min-width:0;grid-template-columns:minmax(68px,.6fr) minmax(68px,.6fr) minmax(0,1.6fr);gap:0
+  }
+  .stay-strip .world-facts>div,.stay-strip .world-facts>div:first-child {
+    grid-column:auto;padding:0 7px;border-left:1px solid #fff3
+  }
+  .stay-strip .world-facts>div:first-child {padding-left:0;border:0}
+  .stay-strip .world-facts dt {font-size:10px;gap:4px}
+  .stay-strip .world-facts dt svg {width:12px;height:12px}
+  .stay-strip .world-facts dd {font-size:12px;line-height:1.15;margin:2px 0 0}
+  .stay-strip .world-action {display:flex;flex-direction:row-reverse;align-items:center;gap:8px}
+  .stay-strip .world-action span {grid-row:auto;font-size:11px}
+  .stay-strip strong {font-size:24px}
+  .stay-strip .world-choose {min-height:38px;font-size:12px;padding:0 12px;gap:8px}
+  .houses-world .world-foot {font-size:9px;line-height:1.15}
+}
+
 /* One full-width touch target, including the nightly rate. */
 @media (max-width:540px) and (orientation:portrait) {
   .stay-strip .world-action {

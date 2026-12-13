@@ -12,6 +12,7 @@ const { build } = require('esbuild');
 let runtime;
 let fetchMock;
 let tokens;
+const sent=[];
 
 before(async () => {
   const bundle = await build({
@@ -20,6 +21,7 @@ before(async () => {
   });
   fetchMock = createFetchMock();
   fetchMock.disableNetConnect();
+  fetchMock.get('https://api.telegram.org').intercept({path:'/botfixture/sendMessage',method:'POST'}).reply(200,{ok:true}).persist();
   const { privateKey, publicKey } = await generateKeyPair('RS256');
   const jwk = await exportJWK(publicKey); jwk.kid = 'test-key'; jwk.alg = 'RS256'; jwk.use = 'sig';
   fetchMock.get('https://www.googleapis.com').intercept({path:'/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com',method:'GET'}).reply(200,{keys:[jwk]},{headers:{'content-type':'application/json'}}).persist();
@@ -28,7 +30,7 @@ before(async () => {
   tokens = { wrongProvider: await issue('host-uid',{firebase:{sign_in_provider:'password'}}), expired: await new SignJWT({email:'host@example.test',email_verified:true,auth_time:now-7200,firebase:{sign_in_provider:'google.com'}}).setProtectedHeader({alg:'RS256',kid:'test-key'}).setSubject('host-uid').setIssuer('https://securetoken.google.com/beta-test').setAudience('beta-test').setIssuedAt().setExpirationTime('1s ago').sign(privateKey), host: await issue('host-uid',{auth_time:now-40}), freshHost: await issue('host-uid',{auth_time:now-10}), guest: await issue('guest-uid',{auth_time:now-20}), refreshedGuest: await issue('guest-uid',{auth_time:now-20}), freshGuest: await issue('guest-uid',{auth_time:now-10}), guest2: await issue('guest2-uid'), unverified: await issue('guest-uid',{email_verified:false}), wrongProject: await new SignJWT({email:'host@example.test',email_verified:true,auth_time:now,firebase:{sign_in_provider:'google.com'}}).setProtectedHeader({alg:'RS256',kid:'test-key'}).setSubject('host-uid').setIssuer('https://securetoken.google.com/other').setAudience('other').setIssuedAt().setExpirationTime('1h').sign(privateKey) };
   runtime = new Miniflare({
     modules: true, script: bundle.outputFiles[0].text, compatibilityDate: '2026-05-22',
-    compatibilityFlags: ['nodejs_compat'], bindings: { FIREBASE_PROJECT_ID: 'beta-test', OWNER_UID: 'host-uid' }, d1Databases: ['DB_EL','DB_LES'], fetchMock,
+    compatibilityFlags: ['nodejs_compat'], bindings: { TELEGRAM_BOT_TOKEN:'fixture', TELEGRAM_CHAT_ID:'shared', FIREBASE_PROJECT_ID: 'beta-test', OWNER_UID: 'host-uid' }, d1Databases: ['DB_EL','DB_LES'], fetchMock,
   });
   const migrations = (await readdir('worker/migrations')).filter(name => name.endsWith('.sql')).sort();
   for (const binding of ['DB_EL','DB_LES']) {
@@ -47,6 +49,7 @@ after(async () => {
 });
 
 async function request(path, house, cookie, payload, origin = site) {
+  if(path==='bookings'&&payload&&!payload.requestKey)payload={...payload,requestKey:'test-request-'+crypto.randomUUID()};
   const response = await runtime.dispatchFetch(`${base}/api/${path}?house=${house}`, {
     method: payload === undefined ? 'GET' : 'POST',
     headers: {
@@ -89,15 +92,26 @@ test('local theme, profiles, calendar locks and outbox are correctly scoped', as
   assert.equal((await request('availability','les')).body.settings.winterTheme,false);
 
   const [a, b, c] = await Promise.all([
-    request('bookings','el',guest,details),
+    request('bookings','el',guest,{...details,requestKey:'same-request-0001'}),
     request('bookings','les',guest,details),
     request('bookings','les',guest2,{...details,locale:'ka'}),
   ]);
   for (const result of [a,b,c]) assert.equal(result.status,201,JSON.stringify(result.body));
   assert.equal((await request('bookings/cancel','el',guest2,{id:a.body.id})).status,404);
-  assert.equal((await request('profile','el',guest2)).body.bookings.length,0);
-  assert.equal((await request('profile','el',guest)).body.bookings.length,1);
-  assert.equal((await request('profile','les',guest)).body.bookings.length,1);
+  assert.equal((await request('profile','el',guest2)).body.bookings.length,1);
+  assert.equal((await request('bookings','el',guest,{...details,requestKey:'same-request-0001'})).body.id,a.body.id);
+  assert.equal((await request('admin/notifications','el',host)).body.notifications.filter(n=>n.booking_id===a.body.id&&n.kind==='pending').length,1);
+  assert.equal(sent.length,0);
+  assert.equal((await request('admin/notifications','el',host)).body.notifications.filter(n=>n.recipient==='host-chat').length,1);
+  assert.ok((await request('profile','el',guest)).body.bookings.some(v=>v.house==='les'&&v.total_gel===820));
+  assert.ok((await request('profile','el',guest)).body.bookings.some(v=>v.house==='el'&&v.total_gel===800));
+  await admin('les',host,'settings',{maxGuests:8,calendarReady:true,nightlyPriceGel:1000,area:105,contact:'+995555111111'});
+  assert.equal((await request('availability','el')).body.settings.contact,'+995555111111');
+  const merged=(await request('profile','el',guest)).body.bookings;
+  assert.equal(merged.find(v=>v.house==='les').total_gel,820);
+  assert.equal(merged.find(v=>v.house==='el').total_gel,800);
+  assert.equal((await request('profile','el',guest)).body.bookings.length,2);
+  assert.equal((await request('profile','les',guest)).body.bookings.length,2);
   assert.equal((await admin('les',host,'confirm',{id:a.body.id})).status,404);
 
   const [inEl, ...race] = await Promise.all([
@@ -109,13 +123,18 @@ test('local theme, profiles, calendar locks and outbox are correctly scoped', as
   assert.deepEqual(race.map(result => result.status).sort(),[200,409]);
   assert.equal(race.find(result => result.status===409).body.error,'unavailable');
   for (const house of ['el','les']) assert.deepEqual((await request('availability',house)).body.dates,[start,day(start,1)]);
+  const calendar=(await request('admin','el',host)).body.calendar;
+  assert.ok(calendar.some(n=>n.house==='el'));
+  assert.ok(calendar.some(n=>n.house==='les'));
+  assert.equal(calendar.filter(n=>n.house==='el').length,2);
+  assert.equal(calendar.filter(n=>n.house==='les').length,2);
   assert.equal((await request('bookings','el',guest,{...details,start:day(start,-2),end:start})).status,201);
 
   const chat = await request('assistant','el',null,{lang:'en',messages:[{content:`Is ${start} to ${end} available?`}]});
   assert.match(chat.body.answer,/unavailable/);
   const notifications = (await request('admin/notifications','el',host)).body.notifications;
-  assert.equal(notifications.filter(event => event.booking_id === a.body.id && event.kind === 'confirmed').length,2);
-  assert.ok(notifications.every(event => event.status === 'sent' && event.recipient.startsWith('demo-')));
+  assert.equal(notifications.filter(event => event.booking_id === a.body.id && event.kind === 'confirmed').length,1);
+  assert.ok(notifications.every(event => event.status === 'sent' && event.recipient==='host-chat'));
   assert.equal((await request('bookings/cancel','el',guest,{id:a.body.id})).status,200);
   assert.deepEqual((await request('availability','el')).body.dates,[]);
   assert.deepEqual((await request('availability','les')).body.dates,[start,day(start,1)]);
@@ -123,7 +142,7 @@ test('local theme, profiles, calendar locks and outbox are correctly scoped', as
   assert.equal((await request('admin','el',host)).body.bookings.length,1);
   assert.equal((await request('admin/notifications','el',host,{action:'clear_history'})).status,200);
   assert.equal((await request('admin/notifications','el',host)).body.notifications.length,0);
-  assert.notEqual((await request('admin/notifications','les',host)).body.notifications.length,0);
+  assert.equal((await request('admin/notifications','les',host)).body.notifications.filter(n=>n.recipient==='host-chat').length,3);
 });
 
 test('invalid tokens and legacy role cookies are rejected', async () => {

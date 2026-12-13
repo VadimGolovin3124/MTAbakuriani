@@ -7,6 +7,8 @@ export const requestContext = new AsyncLocalStorage<{
   firebaseProjectId?: string;
   ownerUid?: string;
   house: HouseId;
+  databases: Record<HouseId,D1Database>;
+  telegram?: { token:string; chat:string };
   database: D1Database;
   commonDatabase: D1Database;
   verified?: FirebaseIdentity | null;

@@ -1,6 +1,7 @@
 'use client';
 import { RowLighting } from './row-lighting';
 import ApartmentTour from './apartment-tour';
+import { preview, notice } from '@/lib/preview';
 import AssistantPreview from './assistant-preview';
 import SantaFlight from './santa-flight';
 import WinterScene from './winter-scenes';
@@ -284,6 +285,8 @@ export default function Stay({ house }: { house: HouseId }) {
     }
     return true;
   }
+  const retry = useRef({signature:"",key:""});
+  const retryStorageKey = 'mta-booking-retry-'+house;
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (sending || !range?.from || !range.to || !rangeAvailable) return;
@@ -291,10 +294,7 @@ export default function Stay({ house }: { house: HouseId }) {
     setMessage('');
     const fields = new FormData(e.currentTarget);
     try {
-      const r = await apiFetch('/api/bookings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const details = {
           start: dateKey(range.from),
           end: dateKey(range.to),
           name: fields.get('name'),
@@ -303,10 +303,26 @@ export default function Stay({ house }: { house: HouseId }) {
           website: fields.get('website'),
           guests: Number(guests),
           locale: lang,
-        }),
+        };
+      const signature = JSON.stringify(details);
+      const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(signature));
+      const fingerprint = Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+      let saved: {fingerprint:string;key:string;until:number}|null = null;
+      try { saved = JSON.parse(sessionStorage.getItem(retryStorageKey)||'null'); } catch {}
+      if (retry.current.signature !== signature) {
+        let key: string = crypto.randomUUID();
+        if (saved && saved.until>Date.now() && saved.fingerprint===fingerprint && /^[a-zA-Z0-9_-]{16,80}$/.test(saved.key)) key=saved.key;
+        retry.current = {signature,key};
+        try { sessionStorage.setItem(retryStorageKey,JSON.stringify({fingerprint,key,until:Date.now()+86400000})); } catch {}
+      }
+      const r = await apiFetch('/api/bookings', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({...details,requestKey:retry.current.key}),
       });
       const result = (await r.json()) as { id: string; error?: string };
       if (!r.ok) throw Error(result.error);
+      retry.current = {signature:"",key:""};
+      try { sessionStorage.removeItem(retryStorageKey); } catch {}
       setSuccess(result.id);
       localStorage.removeItem(draftKey);
       setRange(undefined);
@@ -359,6 +375,7 @@ export default function Stay({ house }: { house: HouseId }) {
     t.errors[message as keyof typeof t.errors] || t.errors.server_error;
   const turn = (n: number) => setPhoto((x) => (x + n + photos.length) % photos.length);
   const winter = winterBeta && (data?.settings.winterTheme ?? cachedTheme());
+  const contact = data?.settings.contact || houseDefaults[house].contact;
   const address = data?.settings.address || houseDefaults[house].address;
   const displayPrice = data?.settings.nightlyPriceGel ?? houseDefaults[house].nightlyPriceGel;
   const displayGuests = data?.settings.maxGuests ?? houseDefaults[house].maxGuests;
@@ -368,7 +385,7 @@ export default function Stay({ house }: { house: HouseId }) {
   const houseName = houseNames[house][lang];
   const capacity = displayGuests ? t.capacity.replace('{count}', String(displayGuests)) : `${home.capacity} · ${home.unknown}`;
   const beds = data?.settings.beds || (isForest ? home.forestBeds : t.sleeping);
-  const accountLink = (path: string) => `${path}?house=${house}&lang=${lang}`;
+  const accountLink = (path: string) => `${import.meta.env.BASE_URL}${path.slice(1)}/?house=${house}&lang=${lang}`;
   const selectorLink = `${selectorPath(lang)}?house=${house}`;
   return (
     <main
@@ -657,12 +674,12 @@ export default function Stay({ house }: { house: HouseId }) {
                 {t.direct}
               </span>
             </div>
-            {data?.settings.contact && (
-              <p className="host-contact">{data.settings.contact}</p>
+            {contact && (
+              <p className="host-contact">{contact}</p>
             )}
             {winter && <WinterScene kind="gingerbread" className="booking-companion"/>}
           </div>
-          <div className="booking-card">
+          <div className="booking-card">{preview ? <p role="note">{notice[lang]}</p> : <>
             <div className="date-fields">
               <div>
                 <span>{t.checkin}</span>
@@ -675,7 +692,7 @@ export default function Stay({ house }: { house: HouseId }) {
               </div>
             </div>
             <div className="calendar-help" ref={setCalendarHelp}/>
-            {!data && !loadError ? (
+            {preview ? <div className="calendar-state" role="note">{notice[lang]}</div> : !data && !loadError ? (
               <div className="calendar-state">
                 <LoaderCircle className="spinner" size={24} />
                 {t.loading}
@@ -808,7 +825,7 @@ export default function Stay({ house }: { house: HouseId }) {
               <ArrowUpRight size={19} />
             </button>
             <p className="range-hint">{t.rangeHint}</p>
-          </div>
+          </>}</div>
         </div>
       </section>
       <ApartmentTour lang={lang} winter={winter} house={house} />
@@ -854,7 +871,7 @@ export default function Stay({ house }: { house: HouseId }) {
           
         </div>
         {winter && <div className="winter-footer-links"><a href="#space">{t.space}</a><a href="#gallery">{t.photos}</a><a href="#apartment-3d">{tourCopy[lang].nav}</a><a href="#booking">{t.dates}</a></div>}
-        {winter && <div className="winter-footer-contact"><span>{t.location}</span><p>{address}</p><span>{data?.settings.contact}</span></div>}
+        {winter && <div className="winter-footer-contact"><span>{t.location}</span><p>{address}</p><span>{contact}</span></div>}
         <div className="footer-right">
           <a href={accountLink('/privacy')}>
             {lang === 'ru'
@@ -1041,7 +1058,7 @@ export default function Stay({ house }: { house: HouseId }) {
           )}
         </DialogContent>
       </Dialog>
-      <AssistantPreview lang={lang} winter={winter} calendarHelp={calendarHelp} modalOpen={form||lightbox} />
+      {!preview && <AssistantPreview lang={lang} winter={winter} calendarHelp={calendarHelp} modalOpen={form||lightbox} />}
     </main>
   );
 }

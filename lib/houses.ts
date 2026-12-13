@@ -11,7 +11,7 @@ export const houseNames = {
 
 const complexAddress = 'Raymond (Guram) Gogoladze Street 42, Bakuriani, Georgia';
 export const houseDefaults = {
-  les: { name: 'Лес', nightlyPriceGel: 1000, area: 105, maxGuests: 8, beds: '', contact: '', address: complexAddress, calendarReady: true },
+  les: { name: 'Лес', nightlyPriceGel: 1000, area: 105, maxGuests: 8, beds: '', contact: '+972 54-792-7001', address: complexAddress, calendarReady: true },
   el: { name: 'Ель', nightlyPriceGel: 400, area: 55, maxGuests: 5, beds: '', contact: '+972 54-792-7001',
     address: complexAddress, calendarReady: true },
 };

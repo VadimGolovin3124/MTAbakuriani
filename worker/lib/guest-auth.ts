@@ -50,10 +50,10 @@ async function resolve(req: Request): Promise<Guest | null> {
     .first<{ revoked_auth_time: number }>();
   if (revoked && identity.authTime <= revoked.revoked_auth_time) return null;
 
-  const existing = await db().prepare('SELECT phone FROM guests WHERE id=?').bind(identity.id).first<{phone:string}>();
+  const existing = await commonDatabase.prepare('SELECT phone FROM guests WHERE id=?').bind(identity.id).first<{phone:string}>();
   const { authTime: _authTime, ...profile } = identity;
   const user = { ...profile, phone: existing?.phone || '' };
-  await db().prepare("INSERT INTO guests (id,email,name,phone,created) VALUES (?,?,?,'',?) ON CONFLICT(id) DO UPDATE SET email=excluded.email,name=excluded.name").bind(user.id,user.email,user.name,new Date().toISOString()).run();
+  await commonDatabase.prepare("INSERT INTO guests (id,email,name,phone,created) VALUES (?,?,?,'',?) ON CONFLICT(id) DO UPDATE SET email=excluded.email,name=excluded.name").bind(user.id,user.email,user.name,new Date().toISOString()).run();
   return user;
 }
 

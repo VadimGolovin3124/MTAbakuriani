@@ -41,6 +41,7 @@ import type { Lang } from '@/lib/i18n';
 import { todayInGeorgia } from '@/lib/dates';
 import { houses, houseFromUrl, houseNames, housePath, houseWords, selectorPath } from '@/lib/houses';
 type Booking = {
+  house:'el'|'les'; total_gel:number|null; nights_count:number; nightly_gel:number;
   id: string;
   start: string;
   end: string;
@@ -56,6 +57,7 @@ type Data = {
   googleReady: boolean;
 };
 export default function Profile() {
+  const [filter,setFilter] = useState<'all'|'el'|'les'>('all');
   const house = houseFromUrl(new URL(location.href));
   const [lang, setLang] = useState<Lang>('ru'),
     [data, setData] = useState<Data | null>(null),
@@ -96,7 +98,7 @@ export default function Profile() {
     document.documentElement.lang = lang;
   }, [lang]);
   const exit = useLogout(lang);
-  async function mutate(path: string, body: unknown) {
+  async function mutate(path: string, body: unknown, target = house) {
     setBusy(true);
     setNotice('');
     try {
@@ -104,7 +106,7 @@ export default function Profile() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
-      });
+      },target);
       if (!r.ok) {
         setNotice(
           path === '/api/profile' && r.status === 400 ? 'phoneError' : 'error',
@@ -159,9 +161,6 @@ export default function Profile() {
         <span className="eyebrow">BAKURIANI · YOUR STAY</span>
         <h1>{t.title}</h1>
         <p>{t.subtitle}</p>
-        <nav className="house-account-nav" aria-label={houseWords[lang].switchHouse}>
-          {houses.map(id => <a key={id} href={`/profile?house=${id}&lang=${lang}`} aria-current={id === house ? 'page' : undefined}>{houseNames[id][lang]}</a>)}
-        </nav>
       </section>
       {error ? (
         <div className="host-box">
@@ -175,7 +174,7 @@ export default function Profile() {
       ) : !data.user ? (
         <section className="profile-login">
           <div className="profile-login-photo">
-            <img style={house === 'les' ? {objectPosition:'70% center'} : undefined} src={house === 'les' ? import.meta.env.BASE_URL+'exteriors/row-summer.png' : '/images/bedroom.webp'} alt="" />
+            <img style={house === 'les' ? {objectPosition:'70% center'} : undefined} src={house === 'les' ? import.meta.env.BASE_URL+'exteriors/row-summer.png' : import.meta.env.BASE_URL+'images/bedroom.webp'} alt="" />
           </div>
           <div>
             <UserRound size={32} strokeWidth={1.3} />
@@ -197,7 +196,7 @@ export default function Profile() {
             )}
             <small>
               {t.privacy}{' '}
-              <a href={`/privacy?house=${house}&lang=${lang}`}>
+              <a href={`${import.meta.env.BASE_URL}privacy/?house=${house}&lang=${lang}`}>
                 {lang === 'ru'
                   ? 'Конфиденциальность'
                   : lang === 'ka'
@@ -277,7 +276,10 @@ export default function Profile() {
                 <ArrowUpRight size={16} />
               </a>
             </div>
-            {!data.bookings?.length ? (
+            <nav className="house-account-nav" aria-label={t.myBookings}>
+              {(['all',...houses] as const).map(id=><button type="button" key={id} aria-pressed={filter===id} onClick={()=>setFilter(id)}>{id==='all'?{ru:'Все',en:'All',ka:'ყველა'}[lang]:houseNames[id][lang]}</button>)}
+            </nav>
+            {!data.bookings?.some(b=>filter==='all'||b.house===filter) ? (
               <div className="profile-empty">
                 <CalendarDays size={45} strokeWidth={1} />
                 <h3>{t.empty}</h3>
@@ -288,9 +290,9 @@ export default function Profile() {
                 </a>
               </div>
             ) : (
-              data.bookings.map((b) => (
+              data.bookings.filter(b=>filter==="all"||b.house===filter).map((b) => (
                 <article key={b.id} className="profile-booking">
-                  <img src={import.meta.env.BASE_URL + (house === 'les' ? '3d/forest/poster.webp' : 'images/lounge.webp')} alt="" loading="lazy" />
+                  <img src={import.meta.env.BASE_URL + (b.house === 'les' ? '3d/forest/poster.webp' : 'images/lounge.webp')} alt="" loading="lazy" />
                   <div className="profile-booking-body">
                     <div className="reservation-top">
                       <span className={'status status-' + b.status}>
@@ -299,11 +301,12 @@ export default function Profile() {
                       <small>#{b.id.slice(0, 8).toUpperCase()}</small>
                     </div>
                     <h3>
-                      {fmt(b.start)} — {fmt(b.end)}
+                      {houseNames[b.house][lang]} · {fmt(b.start)} — {fmt(b.end)}
                     </h3>
                     <p>
                       {t.guests}: {b.guests}
                     </p>
+                    {b.total_gel != null && <p>{b.nights_count} × {b.nightly_gel} ₾ = <strong>{b.total_gel} ₾</strong></p>}
                     <p>{b.contact}</p>
                     {b.note && <p className="guest-note">{b.note}</p>}
                     <div className="reservation-actions">
@@ -350,7 +353,7 @@ export default function Profile() {
               disabled={busy}
               onClick={() => {
                 if (cancel)
-                  void mutate('/api/bookings/cancel', { id: cancel.id }).then(
+                  void mutate('/api/bookings/cancel', { id: cancel.id },cancel.house).then(
                     (ok) => ok && setCancel(null),
                   );
               }}

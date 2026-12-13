@@ -7,15 +7,17 @@ export function db() {
 export const themeDb = () => requestContext.getStore()!.commonDatabase;
 export async function settings() {
   const { house } = requestContext.getStore()!;
-  const [row, theme] = await Promise.all([
+  const [row, theme, phone, original] = await Promise.all([
     db().prepare('SELECT value FROM settings WHERE id=1').first<string>('value'),
     themeDb().prepare('SELECT value FROM settings WHERE id=2').first<string>('value'),
+    themeDb().prepare('SELECT value FROM settings WHERE id=3').first<string>('value'),
+    themeDb().prepare('SELECT value FROM settings WHERE id=1').first<string>('value'),
   ]);
   const defaults = houseDefaults[house];
   const saved = (row ? JSON.parse(row) : {}) as Partial<typeof defaults>;
   // Discard historical USD rates instead of treating them as GEL.
   Reflect.deleteProperty(saved, "nightlyPriceUsd");
-  return { ...defaults, ...saved, winterTheme: theme === null ? true : theme === 'true' };
+  return { ...defaults, ...saved, contact: phone || (original && JSON.parse(original).contact) || defaults.contact, winterTheme: theme === null ? true : theme === 'true' };
 }
 export async function admin() {
   const u = await guest();

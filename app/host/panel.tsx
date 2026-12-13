@@ -1,5 +1,6 @@
 'use client';
 import { useLogout } from '../use-logout';
+import Occupancy, {type Night} from './occupancy';
 import {apiFetch} from '@/lib/firebase-client';
 import { cacheTheme, houseFromUrl, houses, houseNames, houseWords, selectorPath } from '@/lib/houses';
 import Integrations from './integrations';
@@ -236,6 +237,7 @@ const words = {
   },
 };
 type Booking = {
+  total_gel:number|null; nightly_gel:number; nights_count:number;
   email: string | null;
   id: string;
   start: string;
@@ -249,6 +251,7 @@ type Booking = {
   created: string;
 };
 type Data = {
+  calendar:Night[]; today:string;
   bookings: Booking[];
   settings: {
     name: string;
@@ -370,7 +373,7 @@ export default function Host({ email }: { email: string }) {
           {t.signed}: {email}
         </small>
         <nav className="house-account-nav" aria-label={houseWords[lang].setting}>
-          {houses.map(id => <a key={id} href={`/host?house=${id}&lang=${lang}`} aria-current={id === house ? 'page' : undefined}>{houseNames[id][lang]}</a>)}
+          {houses.map(id => <a key={id} href={`${import.meta.env.BASE_URL}host/?house=${id}&lang=${lang}`} aria-current={id === house ? 'page' : undefined}>{houseNames[id][lang]}</a>)}
         </nav>
       </div>
       {notice && (
@@ -463,6 +466,7 @@ export default function Host({ email }: { email: string }) {
                     <h3>
                       {b.start} <span>→</span> {b.end}
                     </h3>
+                    {b.total_gel!=null && <p>{houseNames[house][lang]} · {b.nights_count} × {b.nightly_gel} ₾ = <strong>{b.total_gel} ₾</strong></p>}
                     {b.name && (
                       <p>
                         <strong>{b.name}</strong> · {t.guests}: {b.guests}
@@ -506,6 +510,8 @@ export default function Host({ email }: { email: string }) {
             {data.bookings.length === 500 && <p>{t.limit}</p>}
           </TabsContent>
           <TabsContent value="calendar">
+            <Occupancy nights={data.calendar} lang={lang} today={data.today}/>
+            <h3>{t.calendar} · {houseNames[house][lang]}</h3>
             <section className="host-box">
               <h2>{t.blockTitle}</h2>
               <p>{t.blockSub}</p>

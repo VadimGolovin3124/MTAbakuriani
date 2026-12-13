@@ -20,6 +20,8 @@ export const seoCopy: Record<Lang, { title: string; description: string }> = {
 export const localizedPath = (lang: Lang) => (lang === 'ru' ? '/' : `/${lang}/`);
 
 export function languageFromPath(pathname: string): Lang {
+  const base = import.meta.env?.BASE_URL;
+  if (base && pathname.startsWith(base)) pathname = '/' + pathname.slice(base.length);
   if (pathname === '/en' || pathname.startsWith('/en/')) return 'en';
   if (pathname === '/ka' || pathname.startsWith('/ka/')) return 'ka';
   return 'ru';

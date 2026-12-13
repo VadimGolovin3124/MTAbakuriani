@@ -1,3 +1,4 @@
+import { requestContext } from '@worker/lib/context';
 import { notificationStatements, flushNotifications } from '@worker/lib/local-outbox';
 import {
   db,
@@ -17,12 +18,19 @@ export async function GET() {
     if (!(await admin())) return json({ error: 'forbidden' }, 403);
     const r = await db()
       .prepare(
-        'SELECT id,start,end,name,contact,guests,note,locale,status,created,(SELECT email FROM guests WHERE guests.id=bookings.guest_id) AS email FROM bookings WHERE history_hidden=0 ORDER BY created DESC LIMIT 500',
+        'SELECT id,start,end,name,contact,guests,note,locale,status,created,nightly_gel,nights_count,total_gel,(SELECT email FROM guests WHERE guests.id=bookings.guest_id) AS email FROM bookings WHERE history_hidden=0 ORDER BY created DESC LIMIT 500',
       )
       .all();
     const owners = await db().prepare('SELECT email FROM owners').all();
     return json({
       bookings: r.results,
+      calendar: (await Promise.all(Object.entries(requestContext.getStore()!.databases).map(async ([house,store])=>{
+        const nights = await store.prepare(
+          "SELECT n.date,b.status,b.id FROM nights n JOIN bookings b ON b.id=n.booking_id WHERE n.date>=? ORDER BY n.date"
+        ).bind(todayInGeorgia()).all();
+        return nights.results.map(row=>({...row,house}));
+      }))).flat(),
+      today: todayInGeorgia(),
       settings: await settings(),
       owners: owners.results,
     });
@@ -46,7 +54,7 @@ export async function POST(req: Request) {
       if (!Number.isInteger(price) || price < 1 || price > 100000) throw new Error('invalid_details');
       const s = {
         name: clean(p.name, 80) || 'Mta · Bakuriani',
-        contact: clean(p.contact, 160),
+        contact: clean(p.contact, 160) || previous.contact,
         address: clean(p.address, 240),
         maxGuests: Number(p.maxGuests),
         nightlyPriceGel: price,
@@ -63,6 +71,7 @@ export async function POST(req: Request) {
         )
         .bind(JSON.stringify(s))
         .run();
+      if (s.contact !== previous.contact) await themeDb().prepare('INSERT OR REPLACE INTO settings (id,value) VALUES (3,?)').bind(s.contact).run();
       return json({ ok: true });
     }
     if (p.action === 'theme' && typeof p.winterTheme === 'boolean') {
