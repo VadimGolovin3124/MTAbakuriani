@@ -27,7 +27,6 @@ import {
   Coffee,
   Trees,
   House,
-  Images,
   Menu,
 } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
@@ -59,7 +58,34 @@ import './winter-redesign.css';
 import './winter-scenes.css';
 const winterBeta = true;
 const WinterDecor = winterBeta ? lazy(() => import('./winter-decor')) : null;
-const photos = ['kitchen', 'lounge', 'bedroom', 'bunk', 'desk', 'christmas-kitchen'];
+const forestGallery = {
+  ru: [
+    ['Гостиная','Диван у лестницы с подсветкой'], ['Кухня и столовая','Обеденный стол напротив кухни'],
+    ['У камина','Поленница со стороны кухни'], ['Спальня','Мягкое изголовье и встроенный шкаф'],
+    ['У окна','Кровать рядом с рулонной шторой'], ['Коридор','Вид на душевую и спальню'],
+    ['Ванная в серых тонах','Овальное зеркало с подсветкой'], ['Ванная с цветами','Фигурное зеркало и настенные светильники'],
+    ['Терраса','Выход из дома под балконом'], ['Зимнее утро','Вид через стеклянную дверь'],
+    ['Стол у окна','Вид на террасу и соседний дом'], ['Вечер в гостиной','Огонь в камине'],
+  ],
+  en: [
+    ['Living room','Sofa beside the illuminated stairs'], ['Kitchen and dining area','Dining table facing the kitchen'],
+    ['By the fireplace','Firewood rack beside the kitchen'], ['Bedroom','Upholstered headboard and built-in wardrobe'],
+    ['By the window','Bed beside the roller blind'], ['Hallway','Looking into the shower room and bedroom'],
+    ['Grey bathroom','Backlit oval mirror'], ['Floral bathroom','Curved mirror and wall lights'],
+    ['Terrace','Doorway beneath the balcony'], ['Winter morning','Looking through the glass door'],
+    ['Window table','View of the terrace and neighbouring house'], ['Evening indoors','A fire in the living room'],
+  ],
+  ka: [
+    ['მისაღები ოთახი','დივანი განათებულ კიბესთან'], ['სამზარეულო და სასადილო','სასადილო მაგიდა სამზარეულოს წინ'],
+    ['ბუხართან','შეშის თარო სამზარეულოსთან'], ['საძინებელი','რბილი საწოლის თავი და ჩაშენებული კარადა'],
+    ['ფანჯარასთან','საწოლი ფარდასთან'], ['დერეფანი','ხედი საშხაპესა და საძინებელზე'],
+    ['ნაცრისფერი სააბაზანო','ოვალური სარკე განათებით'], ['სააბაზანო ყვავილების ორნამენტით','ფიგურული სარკე და კედლის სანათები'],
+    ['ტერასა','გასასვლელი აივნის ქვეშ'], ['ზამთრის დილა','ხედი მინის კარიდან'],
+    ['მაგიდა ფანჯარასთან','ხედი ტერასასა და მეზობელ სახლზე'], ['საღამო მისაღებში','ცეცხლი ბუხარში'],
+  ],
+};
+const forestPhotos = forestGallery.ru.map((_, i) => 'forest/' + (i + 1));
+const firPhotos = ['kitchen', 'lounge', 'bedroom', 'bunk', 'desk', 'christmas-kitchen'];
 type Availability = {
   dates: string[];
   today: string;
@@ -76,6 +102,9 @@ type Availability = {
 };
 export default function Stay({ house }: { house: HouseId }) {
   const isForest = house === 'les';
+  const photos = isForest ? forestPhotos : firPhotos;
+  const counter = (i: number) => [i + 1, photos.length].map(n => String(n).padStart(2, '0')).join(' / ');
+  const photoUrl = (id: string) => import.meta.env.BASE_URL + 'images/' + id + (id === 'christmas-kitchen' ? '.jpg' : '.webp');
   const draftKey = `mta-beta-booking-draft-${house}`;
   const [calendarHelp,setCalendarHelp] = useState<HTMLDivElement|null>(null);
   const [profile, setProfile] = useState<{
@@ -329,6 +358,8 @@ export default function Stay({ house }: { house: HouseId }) {
   const displayPrice = data?.settings.nightlyPriceGel ?? houseDefaults[house].nightlyPriceGel;
   const displayGuests = data?.settings.maxGuests ?? houseDefaults[house].maxGuests;
   const home = houseWords[lang];
+  const names = isForest ? forestGallery[lang].map(item => item[0]) : t.photoNames;
+  const descriptions = isForest ? forestGallery[lang].map(item => item[1]) : t.photoDesc;
   const houseName = houseNames[house][lang];
   const capacity = displayGuests ? t.capacity.replace('{count}', String(displayGuests)) : `${home.capacity} · ${home.unknown}`;
   const beds = data?.settings.beds || (isForest ? home.forestBeds : t.sleeping);
@@ -480,22 +511,16 @@ export default function Stay({ house }: { house: HouseId }) {
           </div>
         </div>
       </section>
-      {isForest ? <section className="gallery-section house-gallery-empty" id="gallery">
-        <div className="section house-gallery-card">
-          <Images size={38} strokeWidth={1.25} aria-hidden="true"/>
-          <h2>{home.galleryTitle}</h2><p>{home.gallery}</p>
-          <a href="#apartment-3d" className="text-link">{tourCopy[lang].nav}<ArrowUpRight size={17}/></a>
-        </div>
-      </section> : <section className="gallery-section" id="gallery">
+      <section className="gallery-section" id="gallery">
         <div className="gallery-heading section reveal">
           <div>
             <div className="eyebrow">{t.galleryLabel}</div>
             <h2>
-              {t.gallery1} <em>{t.gallery2}</em>
+              {isForest ? home.galleryTitle : <>{t.gallery1} <em>{t.gallery2}</em></>}
             </h2>
           </div>
           <div className="gallery-tools">
-            <span>{t.galleryText}</span>
+            <span>{isForest ? home.gallery : t.galleryText}</span>
             <label className="depth-toggle">
               <Switch checked={depth} onCheckedChange={setDepth} />
               {t.depth}
@@ -538,7 +563,7 @@ export default function Stay({ house }: { house: HouseId }) {
                   } as React.CSSProperties
                 }
                 tabIndex={offset === 0 ? 0 : -1}
-                aria-label={`${t.full}: ${t.photoNames[i]}`}
+                aria-label={`${t.full}: ${names[i]}`}
                 aria-hidden={Math.abs(offset) > 1}
                 onClick={() => {
                   if (moved.current) {
@@ -550,13 +575,13 @@ export default function Stay({ house }: { house: HouseId }) {
                 }}
               >
                 <img
-                  src={`/images/${p}${p === "christmas-kitchen" ? ".jpg" : ".webp"}`}
+                  src={photoUrl(p)}
                   loading="lazy"
                   draggable={false}
-                  alt={t.photoNames[i]}
+                  alt={names[i]}
                 />
                 <span className="photo-card-overlay">
-                  <span>0{i + 1} / 06</span>
+                  <span>{counter(i)}</span>
                   <ArrowUpRight size={24} />
                 </span>
               </button>
@@ -565,9 +590,9 @@ export default function Stay({ house }: { house: HouseId }) {
         </div>
         <div className="gallery-caption">
           <div>
-            <span className="eyebrow">0{photo + 1} / 06</span>
-            <h3>{t.photoNames[photo]}</h3>
-            <p>{t.photoDesc[photo]}</p>
+            <span className="eyebrow">{counter(photo)}</span>
+            <h3>{names[photo]}</h3>
+            <p>{descriptions[photo]}</p>
           </div>
           <div className="gallery-arrows">
             <button
@@ -591,14 +616,14 @@ export default function Stay({ house }: { house: HouseId }) {
             <button
               key={i}
               onClick={() => setPhoto(i)}
-              aria-label={t.photoNames[i]}
+              aria-label={names[i]}
               aria-current={photo === i ? 'true' : undefined}
             />
           ))}
         </div>
         <p className="drag-hint">{t.drag}</p>
         {winter && <WinterScene kind="gift" className="gallery-surprise"/>}
-      </section>}
+      </section>
       {winter && <section className="winter-experiences section" id="winter-experiences">
         <div className="winter-exp-heading"><div className="eyebrow"><Snowflake size={16}/>{w.winterLabel}</div><h2>{w.winterTitle}</h2><p>{w.winterSubtitle}</p></div>
         <div className="winter-experience-grid">{[Mountain,Coffee,Trees].map((Icon,i)=><article key={i}><span className="winter-experience-icon"><Icon size={30} strokeWidth={1.4}/></span><span className="winter-exp-num">0{i+1}</span><h3>{w.experiences[i].title}</h3><p>{w.experiences[i].description}</p><WinterScene kind={(['globe','cocoa','tree'] as const)[i]}/></article>)}</div>
@@ -842,9 +867,9 @@ export default function Stay({ house }: { house: HouseId }) {
       </footer>
       <Dialog open={lightbox} onOpenChange={setLightbox}>
         <DialogContent className="photo-dialog" showCloseButton={false}>
-          <DialogTitle className="sr-only">{t.photoNames[photo]}</DialogTitle>
+          <DialogTitle className="sr-only">{names[photo]}</DialogTitle>
           <DialogDescription className="sr-only">
-            {t.photoDesc[photo]}
+            {descriptions[photo]}
           </DialogDescription>
           <DialogClose
             className="photo-close circle-button"
@@ -853,8 +878,8 @@ export default function Stay({ house }: { house: HouseId }) {
             <X size={22} />
           </DialogClose>
           <img
-            src={`/images/${photos[photo]}${photos[photo] === "christmas-kitchen" ? ".jpg" : ".webp"}`}
-            alt={t.photoNames[photo]}
+            src={photoUrl(photos[photo])}
+            alt={names[photo]}
           />
           <div className="lightbox-caption">
             <button
@@ -865,7 +890,7 @@ export default function Stay({ house }: { house: HouseId }) {
               <ArrowLeft size={20} />
             </button>
             <span>
-              {t.photoNames[photo]} · {photo + 1}/{photos.length}
+              {names[photo]} · {photo + 1}/{photos.length}
             </span>
             <button
               className="circle-button"
