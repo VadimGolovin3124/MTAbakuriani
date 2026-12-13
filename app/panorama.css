@@ -187,7 +187,8 @@
       html.house-picker .houses-world {padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
     }
   }
-  .houses-world .world-camera {grid-row:1/4;top:0;bottom:0}
+  /* Start the absolute backdrop at the viewport edge, above the padded first row. */
+  .houses-world .world-camera {grid-row:auto / 4;top:0;bottom:0}
   html.house-picker .world-camera .row-dolly {margin:0;top:0;mask-image:none}
   .houses-world .world-camera .row-film {
     --panorama-width:clamp(202cqw,255cqh,294cqw);
@@ -286,9 +287,15 @@
   .houses-world .stay-strip .world-facts {row-gap:calc(5px + var(--spare)*.08)}
   .houses-world .stay-strip .world-facts dd {margin-top:calc(3px + var(--spare)*.035)}
   .houses-world .world-foot {padding-block:calc(var(--spare)*.05)}
+  /* Keep the tablet sky gradient visible behind the original panorama. */
+  html.house-picker .world-camera .row-dolly {background:transparent}
   .houses-world .world-camera .row-film {
-    bottom:calc(var(--spare)*.24);
-    mask-image:linear-gradient(transparent,black 8%,black 78%,transparent 100%);
+    top:clamp(0px,calc(100cqh - var(--panorama-width) / 3 - var(--spare)*.24),14vw);
+    bottom:auto;
+    mask-image:linear-gradient(transparent,black 15vw,black 78%,transparent);
+  }
+  .houses-world .world-vignette {
+    background:linear-gradient(#0b161637,transparent 28%);
   }
 }
 
