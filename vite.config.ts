@@ -19,7 +19,15 @@ const local = {
 
 export default defineConfig({
   base: process.env.GITHUB_ACTIONS ? '/MTAbakuriani/' : '/',
-  plugins: [react()],
+  plugins: [react(), Boolean(process.env.GITHUB_ACTIONS) && {
+    name: 'pages-security',
+    apply: 'build',
+    transformIndexHtml(html) {
+      return html.replace('<head>', `<head>
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; frame-src 'self'; form-action 'none'; connect-src 'self'">`);
+    },
+  }],
   resolve: { alias: { '@': path.resolve(import.meta.dirname, '.') } },
   css: { postcss: { plugins: [tailwindcss()] } },
   server: local,

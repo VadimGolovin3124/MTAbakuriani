@@ -170,3 +170,14 @@ test('failed credentials share a cooldown across houses without blocking logout 
   await db.prepare('UPDATE beta_login_attempts SET created=created-61').run();
   assert.equal((await request('admin','les',tokens.freshHost)).status,200);
 });
+
+test('guest sessions cannot use owner controls in either home', async () => {
+  for (const house of ['les','el']) {
+    for (const route of ['admin','admin/notifications']) {
+      for (const body of [undefined, {}]) {
+        const result = await request(route,house,tokens.freshGuest,body);
+        assert.equal(result.status,403);
+      }
+    }
+  }
+});

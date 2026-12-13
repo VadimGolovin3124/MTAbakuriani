@@ -2,15 +2,21 @@ import { initializeApp, getApps } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, type Auth } from 'firebase/auth';
 import { houseFromUrl, type HouseId } from './houses';
 
+const preview = import.meta.env.BASE_URL === '/MTAbakuriani/';
+const endpoints = new Set(['/api/admin','/api/admin/notifications','/api/assistant','/api/auth/logout',
+  '/api/availability','/api/bookings','/api/bookings/cancel','/api/profile']);
 let instance: Auth | null | undefined;
 function auth(): Auth | null {
+  if (preview) return null;
   if (instance !== undefined) return instance;
   const { VITE_FIREBASE_API_KEY: apiKey, VITE_FIREBASE_AUTH_DOMAIN: authDomain, VITE_FIREBASE_PROJECT_ID: projectId } = import.meta.env;
   if (!apiKey || !authDomain || !projectId) return instance = null;
   return instance = getAuth(getApps()[0] ?? initializeApp({apiKey, authDomain, projectId}));
 }
 export async function apiFetch(path: string, init: RequestInit = {}, house?: HouseId) {
-  if (!path.startsWith('/api/')) throw Error('invalid_api_path');
+  if (!endpoints.has(path)) throw Error('invalid_api_path');
+  // Pages shares an origin with other repositories and has no backend.
+  if (preview) return Response.json({error:'preview_only'}, {status:503});
   const current = new URL(location.href);
   const url = new URL(path, location.origin);
   url.searchParams.set('house', house ?? houseFromUrl(current));
@@ -34,7 +40,7 @@ export async function apiFetch(path: string, init: RequestInit = {}, house?: Hou
     await a.authStateReady();
     if (a.currentUser) headers.set('Authorization', `Bearer ${await a.currentUser.getIdToken()}`);
   }
-  return fetch(url, { ...init, headers, credentials: 'same-origin' });
+  return fetch(url, { ...init, headers, credentials: 'same-origin', cache:'no-store', redirect:'error', mode:'same-origin' });
 }
 let popupOpen = false;
 let attempts: number[] = [];
