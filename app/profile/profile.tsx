@@ -290,7 +290,7 @@ export default function Profile() {
             ) : (
               data.bookings.map((b) => (
                 <article key={b.id} className="profile-booking">
-                  <img src={house === 'les' ? '/3d/forest/poster.webp' : '/images/lounge.webp'} alt="" loading="lazy" />
+                  <img src={import.meta.env.BASE_URL + (house === 'les' ? '3d/forest/poster.webp' : 'images/lounge.webp')} alt="" loading="lazy" />
                   <div className="profile-booking-body">
                     <div className="reservation-top">
                       <span className={'status status-' + b.status}>

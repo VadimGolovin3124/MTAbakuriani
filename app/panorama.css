@@ -161,12 +161,7 @@
   html.house-picker .world-camera .row-dolly {
     margin-top:env(safe-area-inset-top,0px);
   }
-  @supports (-webkit-touch-callout:none) {
-    html.house-picker .houses-world {
-      padding-bottom:calc(78px + env(safe-area-inset-bottom,0px));
-    }
 
-  }
 }
 @media (display-mode:standalone) {
   html.house-picker .houses-world {padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
@@ -181,11 +176,6 @@
     gap:var(--gap);
     padding-top:calc(env(safe-area-inset-top,0px) + var(--gap));
     padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--gap));
-  }
-  @supports (-webkit-touch-callout:none) {
-    @media (display-mode:browser) {
-      html.house-picker .houses-world {padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
-    }
   }
   /* Start the absolute backdrop at the viewport edge, above the padded first row. */
   .houses-world .world-camera {grid-row:auto / 4;top:0;bottom:0}
@@ -271,12 +261,7 @@
 /* Spread spare portrait height across the details, not above the roof. */
 @media (max-width:540px) and (orientation:portrait) {
   html.house-picker .houses-world {
-    --spare:clamp(0px,calc(100svh - 98vw - 325px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--toolbar,0px)),180px);
-  }
-  @supports (-webkit-touch-callout:none) {
-    @media (display-mode:browser) {
-      html.house-picker .houses-world {--toolbar:68px}
-    }
+    --spare:clamp(0px,calc(100svh - 98vw - 325px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),180px);
   }
   .houses-world .world-info {padding-bottom:calc(var(--spare)*.1)}
   .houses-world .world-title h1 {margin-bottom:calc(5px + var(--spare)*.06)}
@@ -325,3 +310,25 @@
 /* From the garden, the double terrace sits left of the single bay.
    Keep the camera and controls outside the facade coordinate system. */
 .facade-view {position:absolute;inset:0;transform:scaleX(-1)}
+
+.row-film .lit-bay {display:none}
+@media (pointer:coarse), (max-width:780px) {
+  /* Keep the SVG colour filter static. Crossfade only the occupied windows. */
+  .row-film .bay-shade {opacity:1;transition:none}
+  .row-film .lit-bay {display:block;position:absolute;inset:0;opacity:0;pointer-events:none}
+  .lit-el {clip-path:polygon(34.53% 39.36%,49.91% 39.36%,49.91% 82.87%,35.36% 82.87%,35.36% 69.34%,34.53% 70.3%)}
+  .lit-les {clip-path:polygon(49.91% 40.75%,81.17% 40.75%,81.17% 69.61%,84.3% 71.69%,84.3% 86.46%,49.91% 86.46%)}
+  [data-house=les] .row-film .lit-les,[data-house=el] .row-film .lit-el {opacity:1;transition-delay:.2s}
+  .houses-world .row-film .row-focus {display:none}
+  .houses-world .world-camera {perspective:none}
+  .houses-world[data-turn] .row-dolly {animation:none}
+  .houses-world .row-film {will-change:transform}
+  .houses-world .house-rail {backdrop-filter:none;background:#0b1b1bd9}
+  .houses-world[data-turn][data-revealed=false] :is(.stay-strip,.world-info,.world-action) {opacity:.8;transform:none}
+  @media (prefers-reduced-motion:no-preference) {
+    .row-film .lit-bay {transition-property:opacity;transition-duration:.32s}
+  }
+}
+@media (max-width:780px), (orientation:portrait) {
+  .houses-world .stay-strip {grid-template-columns:minmax(0,1fr);justify-content:stretch}
+}

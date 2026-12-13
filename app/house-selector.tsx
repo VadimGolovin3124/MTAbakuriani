@@ -12,7 +12,7 @@ import './panorama.css';
 type HouseSettings = { area: number; beds: string; maxGuests: number; nightlyPriceGel: number };
 type CameraTurn = { from: HouseId; to: HouseId; direction: 'right' | 'left' };
 const turnDuration = 1720;
-const revealProgress = .80;
+const touchScene = '(pointer: coarse), (max-width: 780px)';
 const cameraPose = (id: HouseId) => id === 'les' ? 'translateX(-34.6%)' : 'translateX(-57.8%)';
 
 export default function HouseSelector({ lang }: { lang: Lang }) {
@@ -30,6 +30,7 @@ export default function HouseSelector({ lang }: { lang: Lang }) {
   const restoreArrowFocus = useRef(false);
   const currentHouse = useRef(house);
   const pendingTurn = useRef<CameraTurn | null>(null);
+  const facade = import.meta.env.BASE_URL+'exteriors/row-'+(winter?'winter':'summer')+'.png';
   const scene = motion?.from ?? house;
   const destination = motion?.to ?? (house === 'les' ? 'el' : 'les');
   const t = houseWords[lang];
@@ -117,27 +118,18 @@ export default function HouseSelector({ lang }: { lang: Lang }) {
     if (!motion || pendingTurn.current !== motion) return;
     const element = panorama.current;
     if (!element?.animate) { settle(); return; }
+    const touch = matchMedia(touchScene).matches;
     const animation = element.animate(
       [{ transform: cameraPose(motion.from) }, { transform: cameraPose(motion.to) }],
-      { duration: turnDuration, easing: 'cubic-bezier(.38,.01,.22,1)', fill: 'both' },
+      { duration: touch ? 1080 : turnDuration, easing: 'cubic-bezier(.38,.01,.22,1)', fill: 'both' },
     );
-    let frame = 0;
-    const destination = motion.to;
-    let revealed = false;
-    function updateView() {
-      if (pendingTurn.current !== motion) return;
-      const progress = animation.effect?.getComputedTiming().progress ?? 0;
-      if (!revealed && progress >= revealProgress) {
-        revealed = true;
-        reveal(destination);
-      }
-      frame = requestAnimationFrame(updateView);
-    }
-    frame = requestAnimationFrame(updateView);
+    const timer = window.setTimeout(() => {
+      if (pendingTurn.current === motion) reveal(motion.to);
+    }, touch ? 410 : 810);
     void animation.finished.then(() => {
       if (pendingTurn.current === motion) settle();
     }).catch(() => {});
-    return () => { cancelAnimationFrame(frame); animation.cancel(); };
+    return () => { clearTimeout(timer); animation.cancel(); };
   }, [motion, reveal, settle]);
 
   useEffect(() => {
@@ -195,8 +187,10 @@ export default function HouseSelector({ lang }: { lang: Lang }) {
         <div className="row-dolly">
           <div className="row-film" ref={panorama} style={{transform:cameraPose(house)}}>
             <div className="facade-view">
-            <img src={import.meta.env.BASE_URL+'exteriors/row-'+(winter?'winter':'summer')+'.png'} alt="" fetchPriority="high" />
+            <img src={facade} alt="" fetchPriority="high" />
             <RowLighting winter={winter} active={motion?.to ?? house}/>
+            <img className="lit-bay lit-les" src={facade} alt="" />
+            <img className="lit-bay lit-el" src={facade} alt="" />
             <WorldLife winter={winter}/>
             <div className={'row-focus '+house}/>
             <div className="hearth-glow" />

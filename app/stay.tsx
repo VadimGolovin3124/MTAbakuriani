@@ -359,6 +359,7 @@ export default function Stay({ house }: { house: HouseId }) {
     t.errors[message as keyof typeof t.errors] || t.errors.server_error;
   const turn = (n: number) => setPhoto((x) => (x + n + photos.length) % photos.length);
   const winter = winterBeta && (data?.settings.winterTheme ?? cachedTheme());
+  const address = data?.settings.address || houseDefaults[house].address;
   const displayPrice = data?.settings.nightlyPriceGel ?? houseDefaults[house].nightlyPriceGel;
   const displayGuests = data?.settings.maxGuests ?? houseDefaults[house].maxGuests;
   const home = houseWords[lang];
@@ -830,10 +831,10 @@ export default function Stay({ house }: { house: HouseId }) {
             <em>{t.location2}</em>
           </h2>
           <p>{t.locationText}</p>
-          <p>{data?.settings.address || home.addressPending}</p>
-          {data?.settings.address ? <a
+          <p>{address || home.addressPending}</p>
+          {address ? <a
             className="text-link"
-            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(data.settings.address)}`}
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -853,7 +854,7 @@ export default function Stay({ house }: { house: HouseId }) {
           
         </div>
         {winter && <div className="winter-footer-links"><a href="#space">{t.space}</a><a href="#gallery">{t.photos}</a><a href="#apartment-3d">{tourCopy[lang].nav}</a><a href="#booking">{t.dates}</a></div>}
-        {winter && <div className="winter-footer-contact"><span>{t.location}</span><p>{data?.settings.address}</p><span>{data?.settings.contact}</span></div>}
+        {winter && <div className="winter-footer-contact"><span>{t.location}</span><p>{address}</p><span>{data?.settings.contact}</span></div>}
         <div className="footer-right">
           <a href={accountLink('/privacy')}>
             {lang === 'ru'

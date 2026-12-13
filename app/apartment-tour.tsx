@@ -9,6 +9,7 @@ import './tour.css';
 export default function ApartmentTour({ lang, winter = false, house }: { lang: Lang; winter?: boolean; house: HouseId }) {
   const t = tourCopy[lang];
   const forest = house === 'les';
+  const tourBase = import.meta.env.BASE_URL + '3d/' + (forest ? 'forest/' : '');
   const caption = forest ? houseWords[lang].tourNote : t.tag;
   const title = forest ? `${houseNames[house][lang]} · 3D` : t.dialogTitle;
   const openText = forest ? { ru:'Рассмотреть дом в 3D', en:'Explore the house in 3D', ka:'სახლის დათვალიერება 3D-ში' }[lang] : t.open;
@@ -65,7 +66,7 @@ export default function ApartmentTour({ lang, winter = false, house }: { lang: L
           </div>
           <div className="tour-art">
             <button type="button" className="tour-preview" aria-label={openText} onClick={launch}>
-              <img src={forest ? '/3d/forest/poster.webp' : '/3d/poster.ade1c4c5d41f.webp'} width={1200} height={forest ? 720 : 950} loading="lazy" decoding="async" alt={forest ? caption : t.previewAlt} />
+              <img src={tourBase + (forest ? 'poster.webp' : 'poster.ade1c4c5d41f.webp')} width={1200} height={forest ? 720 : 950} loading="lazy" decoding="async" alt={forest ? caption : t.previewAlt} />
               <span className="tour-badge"><Box size={26} strokeWidth={1.25} aria-hidden="true" /></span>
             </button>
             <p className="tour-corner">{t.previewHint}</p>
@@ -84,7 +85,7 @@ export default function ApartmentTour({ lang, winter = false, house }: { lang: L
           <h2 className="tour-dialog-title" id="mta-tour-dialog-title"><Box size={23} aria-hidden="true" /><span>{title}</span></h2>
           <button type="button" className="tour-close" aria-label={t.close} onClick={() => dialog.current?.close()}><X size={21} aria-hidden="true" /></button>
         </header>
-        {open && <iframe ref={frame} src={`/3d/${forest ? 'forest/' : ''}index.html?lang=${lang}`} title={title} allow="fullscreen" onLoad={() => send({ type: 'mta3d:locale', locale: lang })} />}
+        {open && <iframe ref={frame} src={`${tourBase}index.html?lang=${lang}`} title={title} allow="fullscreen" onLoad={() => send({ type: 'mta3d:locale', locale: lang })} />}
       </dialog>
     </>
   );

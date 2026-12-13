@@ -67,7 +67,7 @@ test('local theme, profiles, calendar locks and outbox are correctly scoped', as
   const les = await request('availability','les');
   assert.equal(el.body.settings.nightlyPriceGel,400);
   assert.equal(les.body.settings.nightlyPriceGel,1000);
-  assert.equal(les.body.settings.address,'');
+  assert.equal(les.body.settings.address,el.body.settings.address);
   assert.equal((await request('availability','wrong')).status,404);
   assert.equal((await request('admin','el','host')).status,403);
   assert.equal((await request('admin','el',tokens.unverified)).status,403);
